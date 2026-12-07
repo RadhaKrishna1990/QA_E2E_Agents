@@ -1,0 +1,8 @@
+node_modules/
+.appium/
+reports/
+allure-results/
+allure-report/
+test-results/
+.env
+.DS_Store
