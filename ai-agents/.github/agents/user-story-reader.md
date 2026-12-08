@@ -1,8 +1,7 @@
 ---
 name: user-story-reader
 description: Reads user stories and extracts relevant information from confluence and store locally in a file 
-model: Claude Sonnet 5.5
-tools: ['atlassian/*']
+tools: ['atlassian/*', 'edit', 'read', 'search']
 
 
 

@@ -1,7 +1,6 @@
 ---
 name : Manual Testcase Generator
 description: Reads user stories and generates manual test cases based on the userstory available under artifacts/user-story.md    
-model: Claude Sonnet 5.5
 tools: ["*"]
 
 
