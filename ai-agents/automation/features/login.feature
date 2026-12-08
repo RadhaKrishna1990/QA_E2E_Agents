@@ -10,6 +10,11 @@ Feature: AC1 - Login
     When the user logs in as "standard_user"
     Then the Products page is displayed
 
+  @TC-AUTH-ANDROID-001 @android @positive @smoke @P1 @AC1
+  Scenario: TC-AUTH-ANDROID-001 - Valid login opens Products page
+    When the user logs in as "standard_user"
+    Then the Products page is displayed
+
   @TC-LOGIN-002 @web @negative @regression @P1 @AC1
   Scenario: TC-LOGIN-002 - Locked-out login
     When the user logs in as "locked_out_user"
