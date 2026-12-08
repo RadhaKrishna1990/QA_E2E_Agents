@@ -1,39 +1,59 @@
 # Code Review
 
-**Date:** 2026-12-07 · **Changes reviewed:** unstaged/staged diffs plus `git ls-files --others --exclude-standard -- automation` and `git diff --no-index` for new automation files · **Files:** 6
+**Date:** 2026-12-07 · **Changes reviewed:** Untracked automation source (working-tree status; tracked diffs were empty) · **Files:** 38
 
 ## Summary
 | 🔴 Critical | 🟠 Major | 🟡 Minor | 🟢 Good |
 |:---:|:---:|:---:|:---:|
-| 0 | 0 | 0 | 5 |
+| 0 | 3 | 1 | 3 |
 
-**Verdict:** ✅ Approve
+**Verdict:** ⚠️ Approve with changes
 
 ## Findings
 
-No blocking or actionable findings were identified for `TC-AUTH-ANDROID-001`. The scenario is implemented consistently across the feature, step definition, page objects, and Android configuration.
+### 🟠 [M1] Native app mode falls back to web-only locators
+- **File:** `automation/pageobjects/base.page.ts:57-62`
+- **Principle:** Page Object Model
+- **Issue:** When a native session has no platform-specific selector, `pick()` silently returns `s.web`. All current page-object selectors define only `web`, while the iOS and Android configs allow `IOS_APP`/`ANDROID_APP`. Native sessions will therefore receive web CSS selectors such as `[data-test="username"]`, which are not valid native locators.
+- **Suggestion:** Either add native selectors for supported native apps or explicitly reject native-app mode until those selectors and actions are implemented. Keep mobile-web support separate.
+
+### 🟠 [M2] iOS service does not pin the Appium driver home
+- **File:** `automation/config/wdio.ios.conf.ts:25`
+- **Principle:** Reliability
+- **Issue:** In this workspace, the documented iOS invocation failed to find the installed XCUITest driver until `APPIUM_HOME="$HOME/.appium"` was explicitly set. Neither this service config nor the `test:ios` script establishes that path, so a standard run can fail during session creation.
+- **Suggestion:** Ensure driver installation and the Appium service use the same configured `APPIUM_HOME`, and document it in the iOS setup/run instructions.
+
+### 🟠 [M3] Allure reports combine results from previous runs
+- **File:** `automation/package.json:15`
+- **Principle:** Test reporting
+- **Issue:** `--clean` clears the generated report directory, not `reports/allure-results`. Results accumulate across executions; the generated report included results from other runs (including Chrome), so its totals do not describe the current run.
+- **Suggestion:** Generate each run from an isolated results directory, or safely archive/clear only the result inputs for the current run before reporting.
+
+### 🟡 [m1] Layout check misses vertical clipping
+- **File:** `automation/support/layout.ts:32`
+- **Principle:** Test integrity
+- **Issue:** The responsive-layout scenario asserts that no controls are clipped, but this condition checks only left/right viewport edges. Controls clipped above or below the viewport can pass unnoticed.
+- **Suggestion:** Compare `rect.top` and `rect.bottom` with the visible viewport bounds as well as the horizontal edges.
 
 ## What Was Done Well
-- The feature includes the exact `TC-AUTH-ANDROID-001` ID and all required tags: `@android`, `@positive`, `@smoke`, `@P1`, and `@AC1` (`automation/features/auth.feature:4-8`).
-- Login and Products locators are kept in page objects, while assertions remain in the Cucumber step definition (`automation/step-definitions/auth.steps.ts:24-30`, `automation/pageobjects/login.page.ts:3-21`, `automation/pageobjects/products.page.ts:3-10`).
-- The Android native selectors and Chrome mobile-web selectors are separated through the shared `$sel` helper, with explicit waits for both login and Products screen readiness (`automation/pageobjects/base.page.ts:3-17`, `automation/pageobjects/login.page.ts:25-37`, `automation/pageobjects/products.page.ts:7-14`).
-- The Android configuration supports both Chrome mobile web and a native app selected through `ANDROID_APP`, and applies the `@android` tag to the Cucumber run (`automation/config/wdio.android.conf.ts:3-23`).
-- Standard user credentials are sourced from structured test data rather than hardcoded in the step definition or page object (`automation/step-definitions/auth.steps.ts:8-12`, `automation/test-data/auth.json:1-4`).
+- Page objects centralize stable `data-test` locators and expose reusable actions.
+- Shared journeys and scenario context reduce duplicated setup while resetting state between scenarios.
+- Unsupported VoiceOver automation is explicitly reported as skipped rather than passing silently.
 
 ## Files Not Reviewed
 | File | Reason |
 |---|---|
-| `artifacts/scenarios.md` | Artifact, not automation code |
-| `artifacts/user-story.md` | Artifact, not automation code |
-| `.github/agents/*.md` | Agent definitions are excluded from code review |
-| Other untracked files under `automation/` outside the TC-AUTH-ANDROID-001 implementation and Android context | Not changed for or needed to evaluate this scenario |
+| `.github/agents/*.md` | Agent instructions, not automation code |
+| `artifacts/*.md` | Scenario inputs and generated reports |
+| `automation/package-lock.json`, `automation/.gitignore` | Lock/ignore files excluded from code review |
+| `automation/node_modules/**`, `automation/reports/**` | Dependencies and generated output |
 
 ## Checklist Result
 | Area | Result |
 |---|---|
-| SOLID | ✅ |
+| SOLID | ⚠️ |
 | DRY & Reusability | ✅ |
-| Page Object Model | ✅ |
+| Page Object Model | ⚠️ |
 | Locator Quality | ✅ |
-| Code Quality | ✅ |
-| Test & Tag Integrity | ✅ |
+| Code Quality | ⚠️ |
+| Test & Tag Integrity | ⚠️ |

@@ -117,7 +117,7 @@ Overwrite artifacts/review.md on each run with this layout:
 ## Files Not Reviewed
 | File | Reason |
 |---|---|
-| ai-agents/artifacts/scenarios.md | Artifact, not code |
+| artifacts/scenarios.md | Artifact, not code |
 
 ## Checklist Result
 | Area | Result |

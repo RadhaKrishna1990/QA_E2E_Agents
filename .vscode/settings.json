@@ -1,5 +1,5 @@
 {
 	"chat.agentFilesLocations": {
-		"ai-agents/.github/agents": true
+		".github/agents": true
 	}
 }

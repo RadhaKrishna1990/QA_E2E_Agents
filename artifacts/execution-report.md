@@ -1,29 +1,47 @@
 # Execution Report
 
-- **Run date:** 2026-12-07 21:59:03 -05:00
-- **Platform:** Android
-- **Tag filter:** `@TC-AUTH-ANDROID-001`
-- **Status:** SKIPPED
-- **Exact command:** `TAGS="@TC-AUTH-ANDROID-001" npx wdio run config/wdio.android.conf.ts`
+## KAN-1 TC-LOGIN-001 - Chrome run
+
+- **Run date:** 2026-12-07
+- **Platform:** Web - Chrome
+- **Tag filter:** `@TC-LOGIN-001`
+- **Command:** `TAGS="@TC-LOGIN-001" HEADLESS=true BROWSER=chrome npm run test:web`
+- **Result:** Passed
+- **Duration:** 526 ms
+- **Summary:** 3 steps passed, 0 failed, 0 skipped.
+
+### Test result
+
+| Test case | Result | Details |
+|---|---|---|
+| TC-LOGIN-001 - Valid login | Passed | Logged in as `standard_user`; the Products page and inventory URL were displayed. |
+
+- **Run date:** 2026-12-07
+- **Platform:** iOS simulator — iPhone 16, iOS 27.2
+- **Tag filter:** `@smoke` (combined with the `@ios` platform tag)
+- **Command:** `APPIUM_HOME="$HOME/.appium" TAGS="@smoke" IOS_DEVICE="iPhone 16" IOS_VERSION="27.2" IOS_UDID="B6047D06-9E01-4C92-BA2A-F73546320314" ./node_modules/.bin/wdio run config/wdio.ios.conf.ts` (from `automation/`)
+- **Duration:** 43 seconds
+- **Allure report:** `automation/reports/allure-report`
 
 | Platform | Total | Passed | Failed | Skipped | Duration |
-|---|---:|---:|---:|---:|---:|
-| Android | 0 | 0 | 0 | 1 | 0s |
+|---|---:|---:|---:|---:|---|
+| iOS — iPhone 16 | 2 | 0 | 1 | 1 | 43 sec |
 
-## Failed test cases
+## Test results
 
-None. The test was not run.
+| Test case | Result | Details |
+|---|---|---|
+| TC-MOBILE-IOS-001 | Failed | Responsive-layout check found clipped controls on Cart (“continue-shopping”, “checkout”) and Checkout Information (first name, last name, postal code, Cancel, Continue). Screenshot: `automation/reports/screenshots/TC-MOBILE-IOS-001-ios-1796678868942.png` |
+| TC-A11Y-IOS-001 | Skipped | The feature marks VoiceOver checkout as not automated; manual VoiceOver testing is required. |
 
-## Platform skipped and why
+## Other platforms
 
-- **Android:** Skipped because `adb devices` listed no running emulator or device. The Appium UiAutomator2 driver is not listed by `npx appium driver list --installed`.
+- Web and Android were not requested and were not run.
 
-## Issue details
+## Allure note
 
-- **TC-AUTH-ANDROID-001:** Not executed due to missing Android prerequisites.
-- **Failure:** None.
-- **Screenshot:** N/A.
+The report command completed. The shared `reports/allure-results` directory contains results from other runs as well, so the generated Allure report is not an isolated summary of this iPhone 16 run.
 
-## Allure report
+## Simulator visibility
 
-Not generated because the Android test did not run.
+- The simulator was booted, but the Xcode installation does not include `Simulator.app`; the WebdriverIO run executed headlessly.

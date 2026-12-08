@@ -1,759 +1,720 @@
-### TC-AUTH-WEB-001 - Valid login opens Products page
+# Manual Test Cases
+
+## AC1 - Login
+
+### TC-LOGIN-001 - Valid login
 
 **Tags:** @web @positive @smoke @P1 @AC1
 
-**Preconditions:** Browser is open on the Sauce Demo login page and a valid standard user is available.
+**Preconditions:** Sauce Demo is available.
 
 **Steps:**
-1. Enter `standard_user` in the username field.
-2. Enter `secret_sauce` in the password field.
-3. Select Login.
+1. Open the Sauce Demo login page.
+2. Enter `standard_user` and `secret_sauce`.
+3. Click login.
 
-**Expected result:** The Products page is shown.
+**Expected result:** The Products page is displayed.
 
-### TC-AUTH-WEB-002 - Locked-out user login error
+### TC-LOGIN-002 - Locked-out login
 
-**Tags:** @web @negative @smoke @P1 @AC1
+**Tags:** @web @negative @regression @P1 @AC1
 
-**Preconditions:** Browser is open on the Sauce Demo login page.
+**Preconditions:** Sauce Demo is available.
 
 **Steps:**
-1. Enter `locked_out_user` in the username field.
-2. Enter `secret_sauce` in the password field.
-3. Select Login.
+1. Open the Sauce Demo login page.
+2. Enter `locked_out_user` and `secret_sauce`.
+3. Click login.
 
 **Expected result:** The message "Sorry, this user has been locked out." is shown.
 
-### TC-AUTH-WEB-003 - Empty username validation
+### TC-LOGIN-003 - Empty username
 
-**Tags:** @web @negative @regression @P1 @AC1
+**Tags:** @web @negative @regression @P2 @AC1
 
-**Preconditions:** Browser is open on the Sauce Demo login page.
-
-**Steps:**
-1. Leave the username field empty.
-2. Enter `secret_sauce` in the password field.
-3. Select Login.
-
-**Expected result:** A field-specific validation error is shown for the empty username.
-
-### TC-AUTH-WEB-004 - Empty password validation
-
-**Tags:** @web @negative @regression @P1 @AC1
-
-**Preconditions:** Browser is open on the Sauce Demo login page.
+**Preconditions:** Sauce Demo is available.
 
 **Steps:**
-1. Enter `standard_user` in the username field.
-2. Leave the password field empty.
-3. Select Login.
+1. Open the login page.
+2. Leave username empty.
+3. Enter `secret_sauce` in password.
+4. Click login.
 
-**Expected result:** A field-specific validation error is shown for the empty password.
+**Expected result:** A field-specific validation error is shown for username.
 
-### TC-AUTH-IOS-001 - Valid login opens Products page
+### TC-LOGIN-004 - Empty password
 
-**Tags:** @ios @positive @smoke @P1 @AC1
+**Tags:** @web @negative @regression @P2 @AC1
 
-**Preconditions:** iOS app or Safari mobile web is open on the login page and a valid standard user is available.
-
-**Steps:**
-1. Enter `standard_user` in the username field.
-2. Enter `secret_sauce` in the password field.
-3. Tap Login.
-
-**Expected result:** The Products page is shown.
-
-### TC-AUTH-ANDROID-001 - Valid login opens Products page
-
-**Tags:** @android @positive @smoke @P1 @AC1
-
-**Preconditions:** Android app or Chrome mobile web is open on the login page and a valid standard user is available.
+**Preconditions:** Sauce Demo is available.
 
 **Steps:**
-1. Enter `standard_user` in the username field.
-2. Enter `secret_sauce` in the password field.
-3. Tap Login.
+1. Open the login page.
+2. Enter `standard_user` in username.
+3. Leave password empty.
+4. Click login.
 
-**Expected result:** The Products page is shown.
+**Expected result:** A field-specific validation error is shown for password.
 
-### TC-PRODUCT-WEB-001 - Six products have required details
+## AC2 - Products and sorting
+
+### TC-PRODUCT-001 - Product information
 
 **Tags:** @web @positive @smoke @P1 @AC2
 
-**Preconditions:** The standard user is logged in and the Products page is open.
+**Preconditions:** User is logged in.
 
 **Steps:**
-1. Count the displayed products.
-2. Inspect each product name, price, image and Add to cart button.
+1. Open the Products page.
 
-**Expected result:** Exactly 6 products are shown, and each product has a name, price, image and Add to cart button.
+**Expected result:** 6 products are shown. Each product has a name, price, image and "Add to cart" button.
 
-### TC-PRODUCT-WEB-002 - Sort products Name A-Z
-
-**Tags:** @web @positive @smoke @P1 @AC2
-
-**Preconditions:** The standard user is logged in and the Products page is open.
-
-**Steps:**
-1. Select Name (A–Z) sorting.
-2. Compare the product names in displayed order.
-
-**Expected result:** Products are reordered correctly from Name A–Z.
-
-### TC-PRODUCT-WEB-003 - Sort products Name Z-A
+### TC-SORT-001 - Sort name A-Z
 
 **Tags:** @web @positive @regression @P2 @AC2
 
-**Preconditions:** The standard user is logged in and the Products page is open.
+**Preconditions:** User is logged in and the Products page is open.
 
 **Steps:**
-1. Select Name (Z–A) sorting.
-2. Compare the product names in displayed order.
+1. Sort by Name A-Z.
 
-**Expected result:** Products are reordered correctly from Name Z–A.
+**Expected result:** Products are ordered by name from A-Z.
 
-### TC-PRODUCT-WEB-004 - Sort products Price low-high
+### TC-SORT-002 - Sort name Z-A
 
 **Tags:** @web @positive @regression @P2 @AC2
 
-**Preconditions:** The standard user is logged in and the Products page is open.
+**Preconditions:** User is logged in and the Products page is open.
 
 **Steps:**
-1. Select Price (low–high) sorting.
-2. Compare the product prices in displayed order.
+1. Sort by Name Z-A.
 
-**Expected result:** Products are reordered from the lowest price to the highest price.
+**Expected result:** Products are ordered by name from Z-A.
 
-### TC-PRODUCT-WEB-005 - Sort products Price high-low
+### TC-SORT-003 - Sort price low-high
 
 **Tags:** @web @positive @regression @P2 @AC2
 
-**Preconditions:** The standard user is logged in and the Products page is open.
+**Preconditions:** User is logged in and the Products page is open.
 
 **Steps:**
-1. Select Price (high–low) sorting.
-2. Compare the product prices in displayed order.
+1. Sort by Price low-high.
 
-**Expected result:** Products are reordered from the highest price to the lowest price.
+**Expected result:** Products are ordered by price from low to high.
 
-### TC-CART-WEB-001 - Add and remove items updates cart
+### TC-SORT-004 - Sort price high-low
+
+**Tags:** @web @positive @regression @P2 @AC2
+
+**Preconditions:** User is logged in and the Products page is open.
+
+**Steps:**
+1. Sort by Price high-low.
+
+**Expected result:** Products are ordered by price from high to low.
+
+## AC3 - Cart
+
+### TC-CART-001 - Add item
 
 **Tags:** @web @positive @smoke @P1 @AC3
 
-**Preconditions:** The standard user is logged in on the Products page and the cart is empty.
+**Preconditions:** User is logged in on the Products page.
 
 **Steps:**
-1. Select Add to cart for one product.
-2. Observe the cart badge.
-3. Open the cart page.
-4. Remove the added product.
-5. Observe the cart badge and cart page.
+1. Add an item to the cart.
 
-**Expected result:** The badge count increases immediately after adding, the cart lists the added item, the badge updates immediately after removal, and the cart no longer lists the item.
+**Expected result:** The cart badge count updates immediately and the cart lists the added item.
 
-### TC-CART-WEB-002 - Cart persists across page navigation
+### TC-CART-002 - Add multiple items
 
 **Tags:** @web @positive @regression @P1 @AC3
 
-**Preconditions:** The standard user is logged in and at least one product has been added to the cart.
+**Preconditions:** User is logged in on the Products page.
+
+**Steps:**
+1. Add multiple items to the cart.
+2. Open the cart page.
+
+**Expected result:** The cart badge count matches the number of items and the cart lists exactly those items.
+
+### TC-CART-003 - Remove item
+
+**Tags:** @web @positive @regression @P1 @AC3
+
+**Preconditions:** At least one item is in the cart.
 
 **Steps:**
 1. Open the cart page.
-2. Navigate back to the Products page.
-3. Navigate to the cart page again.
+2. Remove an item.
 
-**Expected result:** The cart contains exactly the previously added items and the cart badge remains accurate.
+**Expected result:** The cart badge count updates immediately and the cart lists exactly the remaining items.
 
-### TC-CART-IOS-001 - Cart persists across backgrounding
+### TC-CART-004 - Cart persists across page navigation
 
-**Tags:** @ios @positive @smoke @P1 @AC3
+**Tags:** @web @positive @regression @P2 @AC3
 
-**Preconditions:** iOS app is open and at least one product is in the cart.
-
-**Steps:**
-1. Send the app to the background.
-2. Bring the app back to the foreground.
-3. Open the cart page.
-
-**Expected result:** The cart contains exactly the previously added items after app backgrounding.
-
-### TC-CART-ANDROID-001 - Cart persists across backgrounding
-
-**Tags:** @android @positive @smoke @P1 @AC3
-
-**Preconditions:** Android app is open and at least one product is in the cart.
+**Preconditions:** One or more items are in the cart.
 
 **Steps:**
-1. Send the app to the background.
-2. Bring the app back to the foreground.
+1. Navigate between pages.
+2. Open the cart page.
+
+**Expected result:** The cart contents remain unchanged.
+
+### TC-CART-005 - iOS cart persists when backgrounded
+
+**Tags:** @ios @positive @regression @P1 @AC3
+
+**Preconditions:** One or more items are in the iOS app cart.
+
+**Steps:**
+1. Background the app.
+2. Foreground the app.
 3. Open the cart page.
 
-**Expected result:** The cart contains exactly the previously added items after app backgrounding.
+**Expected result:** The cart contents remain unchanged.
 
-### TC-CHECKOUT-WEB-001 - Checkout overview shows totals
+### TC-CART-006 - Android cart persists when backgrounded
+
+**Tags:** @android @positive @regression @P1 @AC3
+
+**Preconditions:** One or more items are in the Android app cart.
+
+**Steps:**
+1. Background the app.
+2. Foreground the app.
+3. Open the cart page.
+
+**Expected result:** The cart contents remain unchanged.
+
+## AC4 - Checkout
+
+### TC-CHECKOUT-001 - Complete checkout information
 
 **Tags:** @web @positive @smoke @P1 @AC4
 
-**Preconditions:** The standard user is logged in and items are in the cart.
+**Preconditions:** Items are in the cart and the checkout page is open.
 
 **Steps:**
-1. Open the cart.
-2. Select Checkout.
-3. Enter a first name.
-4. Enter a last name.
-5. Enter a postal code.
-6. Continue to the overview.
+1. Enter first name.
+2. Enter last name.
+3. Enter postal code.
+4. Continue to the overview.
 
-**Expected result:** The overview shows the correct item total, tax and total for the items in the cart.
+**Expected result:** The overview shows the correct item total, tax and total.
 
-### TC-CHECKOUT-WEB-002 - Missing first name validation
-
-**Tags:** @web @negative @regression @P1 @AC4
-
-**Preconditions:** The standard user is logged in and items are in the cart.
-
-**Steps:**
-1. Open Checkout.
-2. Leave the first name field empty.
-3. Enter a last name.
-4. Enter a postal code.
-5. Continue.
-
-**Expected result:** The message "Error: First Name is required" is shown.
-
-### TC-CHECKOUT-WEB-003 - Missing last name validation
-
-**Tags:** @web @negative @regression @P1 @AC4
-
-**Preconditions:** The standard user is logged in and items are in the cart.
-
-**Steps:**
-1. Open Checkout.
-2. Enter a first name.
-3. Leave the last name field empty.
-4. Enter a postal code.
-5. Continue.
-
-**Expected result:** The message "Error: Last Name is required" is shown.
-
-### TC-CHECKOUT-WEB-004 - Missing postal code validation
-
-**Tags:** @web @negative @regression @P1 @AC4
-
-**Preconditions:** The standard user is logged in and items are in the cart.
-
-**Steps:**
-1. Open Checkout.
-2. Enter a first name.
-3. Enter a last name.
-4. Leave the postal code field empty.
-5. Continue.
-
-**Expected result:** The message "Error: Postal Code is required" is shown.
-
-### TC-CHECKOUT-WEB-005 - Finish checkout empties cart
+### TC-CHECKOUT-002 - Finish order
 
 **Tags:** @web @positive @smoke @P1 @AC4
 
-**Preconditions:** The standard user is logged in, items are in the cart and checkout information is entered.
+**Preconditions:** The checkout overview is displayed.
 
 **Steps:**
-1. Continue to the checkout overview.
-2. Select Finish.
+1. Click Finish.
 
 **Expected result:** "Thank you for your order!" is shown and the cart is emptied.
 
-### TC-CHECKOUT-IOS-001 - Finish checkout completes order
+### TC-CHECKOUT-003 - Missing first name
 
-**Tags:** @ios @positive @smoke @P1 @AC4
+**Tags:** @web @negative @regression @P2 @AC4
 
-**Preconditions:** iOS app or Safari mobile web is open, the user is logged in and items are in the cart.
-
-**Steps:**
-1. Enter first name, last name and postal code.
-2. Continue to the overview.
-3. Select Finish.
-
-**Expected result:** "Thank you for your order!" is shown and the cart is emptied.
-
-### TC-CHECKOUT-ANDROID-001 - Finish checkout completes order
-
-**Tags:** @android @positive @smoke @P1 @AC4
-
-**Preconditions:** Android app or Chrome mobile web is open, the user is logged in and items are in the cart.
+**Preconditions:** The checkout information page is open.
 
 **Steps:**
-1. Enter first name, last name and postal code.
-2. Continue to the overview.
-3. Tap Finish.
+1. Leave first name empty.
+2. Enter last name and postal code.
+3. Continue.
 
-**Expected result:** "Thank you for your order!" is shown and the cart is emptied.
+**Expected result:** "Error: First Name is required" is shown.
 
-### TC-API-AUTH-001 - Valid credentials return token
+### TC-CHECKOUT-004 - Missing last name
+
+**Tags:** @web @negative @regression @P2 @AC4
+
+**Preconditions:** The checkout information page is open.
+
+**Steps:**
+1. Enter first name.
+2. Leave last name empty.
+3. Enter postal code.
+4. Continue.
+
+**Expected result:** "Error: Last Name is required" is shown.
+
+### TC-CHECKOUT-005 - Missing postal code
+
+**Tags:** @web @negative @regression @P2 @AC4
+
+**Preconditions:** The checkout information page is open.
+
+**Steps:**
+1. Enter first name and last name.
+2. Leave postal code empty.
+3. Continue.
+
+**Expected result:** "Error: Postal Code is required" is shown.
+
+## AC5 - API
+
+### TC-API-AUTH-001 - Valid credentials
 
 **Tags:** @api @positive @smoke @P1 @AC5
-
-**Preconditions:** Valid credentials are available and no authentication token is required before login.
-
-**Request:**
-- Method: POST
-- Endpoint: Auth
-- Headers: Content-Type: application/json
-- Body: { "username": "standard_user", "password": "secret_sauce" }
-
-**Expected result:**
-- Status code: 200
-- Response: A token or session is returned.
-
-### TC-API-AUTH-002 - Invalid credentials are unauthorized
-
-**Tags:** @api @negative @smoke @P1 @AC5
 
 **Preconditions:** Auth endpoint is available.
 
 **Request:**
 - Method: POST
-- Endpoint: Auth
+- Endpoint: Auth endpoint
 - Headers: Content-Type: application/json
-- Body: { "username": "invalid_user", "password": "invalid_password" }
-
-**Expected result:**
-- Status code: 401
-- Response: Authentication failure is indicated.
-
-### TC-API-AUTH-003 - Locked user is unauthorized
-
-**Tags:** @api @negative @smoke @P1 @AC5
-
-**Preconditions:** Auth endpoint is available.
-
-**Request:**
-- Method: POST
-- Endpoint: Auth
-- Headers: Content-Type: application/json
-- Body: { "username": "locked_out_user", "password": "secret_sauce" }
-
-**Expected result:**
-- Status code: 401
-- Response: Authentication failure is indicated.
-
-### TC-API-PRODUCT-001 - Product list matches schema
-
-**Tags:** @api @positive @smoke @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available.
-
-**Request:**
-- Method: GET
-- Endpoint: Product list
-- Headers: Authorization: Bearer <token>
-- Body: None
+- Body: Valid credentials
 
 **Expected result:**
 - Status code: 200
-- Response: The product list matches the JSON schema and every price is a positive number.
+- Response: Token/session is returned.
 
-### TC-API-CART-001 - Add cart item succeeds
-
-**Tags:** @api @positive @smoke @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available and a valid product ID is known.
-
-**Request:**
-- Method: POST
-- Endpoint: Cart
-- Headers: Content-Type: application/json, Authorization: Bearer <token>
-- Body: { "productId": "<valid_product_id>" }
-
-**Expected result:**
-- Status code: 200 or 201
-- Response: The valid product is added to the cart.
-
-### TC-API-CART-002 - Remove cart item succeeds
-
-**Tags:** @api @positive @regression @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available and a product is in the cart.
-
-**Request:**
-- Method: DELETE
-- Endpoint: Cart item
-- Headers: Authorization: Bearer <token>
-- Body: None
-
-**Expected result:**
-- Status code: 200 or 201
-- Response: The specified product is removed from the cart.
-
-### TC-API-CART-003 - Invalid product ID is not found
-
-**Tags:** @api @negative @smoke @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available.
-
-**Request:**
-- Method: POST
-- Endpoint: Cart
-- Headers: Content-Type: application/json, Authorization: Bearer <token>
-- Body: { "productId": "<invalid_product_id>" }
-
-**Expected result:**
-- Status code: 404
-- Response: Invalid product ID is indicated.
-
-### TC-API-CART-004 - Malformed cart payload is rejected
+### TC-API-AUTH-002 - Invalid credentials
 
 **Tags:** @api @negative @regression @P1 @AC5
 
-**Preconditions:** A valid authentication token or session is available.
+**Preconditions:** Auth endpoint is available.
 
 **Request:**
 - Method: POST
-- Endpoint: Cart
-- Headers: Content-Type: application/json, Authorization: Bearer <token>
-- Body: { "malformed": }
-
-**Expected result:**
-- Status code: 400
-- Response: Malformed payload is indicated.
-
-### TC-API-ORDER-001 - Create order succeeds
-
-**Tags:** @api @positive @smoke @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available and the cart contains at least one item.
-
-**Request:**
-- Method: POST
-- Endpoint: Order
-- Headers: Content-Type: application/json, Authorization: Bearer <token>
-- Body: { "cart": "<cart_items>" }
-
-**Expected result:**
-- Status code: 201
-- Response: An order ID is returned.
-
-### TC-API-ORDER-002 - Empty cart order is rejected
-
-**Tags:** @api @negative @smoke @P1 @AC5
-
-**Preconditions:** A valid authentication token or session is available and the cart is empty.
-
-**Request:**
-- Method: POST
-- Endpoint: Order
-- Headers: Content-Type: application/json, Authorization: Bearer <token>
-- Body: { "cart": [] }
-
-**Expected result:**
-- Status code: 400
-- Response: Empty cart is indicated.
-
-### TC-API-AUTH-004 - Call without token is unauthorized
-
-**Tags:** @api @negative @smoke @P1 @AC5
-
-**Preconditions:** Product, cart or order endpoint is available and no authentication token is supplied.
-
-**Request:**
-- Method: GET
-- Endpoint: Authenticated endpoint
-- Headers: None
-- Body: None
+- Endpoint: Auth endpoint
+- Headers: Content-Type: application/json
+- Body: Invalid credentials
 
 **Expected result:**
 - Status code: 401
-- Response: Authentication is required.
 
-### TC-API-PERF-001 - API p95 response time
+### TC-API-AUTH-003 - Locked user
+
+**Tags:** @api @negative @regression @P1 @AC5
+
+**Preconditions:** Auth endpoint is available.
+
+**Request:**
+- Method: POST
+- Endpoint: Auth endpoint
+- Headers: Content-Type: application/json
+- Body: Credentials for `locked_out_user`
+
+**Expected result:**
+- Status code: 401
+
+### TC-API-PRODUCT-001 - Product list
+
+**Tags:** @api @positive @smoke @P1 @AC5
+
+**Preconditions:** Valid token/session is available.
+
+**Request:**
+- Method: GET
+- Endpoint: Product list endpoint
+- Headers: Authorization: Bearer <token>
+
+**Expected result:**
+- Status code: 200
+- Response: Matches the JSON schema and contains positive prices.
+
+### TC-API-CART-001 - Add cart item
+
+**Tags:** @api @positive @smoke @P1 @AC5
+
+**Preconditions:** Valid token/session is available.
+
+**Request:**
+- Method: POST
+- Endpoint: Cart endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Valid product ID
+
+**Expected result:**
+- Status code: 200 or 201
+
+### TC-API-CART-002 - Remove cart item
 
 **Tags:** @api @positive @regression @P1 @AC5
 
-**Preconditions:** Auth, product, cart and order endpoints are available and the p95 measurement run is configured.
+**Preconditions:** Valid token/session is available and the cart contains an item.
 
 **Request:**
-- Method: Multiple
-- Endpoint: Auth, Product list, Cart and Order
-- Headers: Appropriate endpoint headers
-- Body: Appropriate endpoint payloads
+- Method: POST
+- Endpoint: Cart endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Valid product ID
 
 **Expected result:**
-- Status code: Endpoint-specific successful status codes
-- Response: p95 response time is less than 800 ms.
+- Status code: 200 or 201
+
+### TC-API-CART-003 - Invalid product ID
+
+**Tags:** @api @negative @regression @P2 @AC5
+
+**Preconditions:** Valid token/session is available.
+
+**Request:**
+- Method: POST
+- Endpoint: Cart endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Invalid product ID
+
+**Expected result:**
+- Status code: 404
+
+### TC-API-CART-004 - Malformed payload
+
+**Tags:** @api @negative @regression @P2 @AC5
+
+**Preconditions:** Valid token/session is available.
+
+**Request:**
+- Method: POST
+- Endpoint: Cart endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Malformed payload
+
+**Expected result:**
+- Status code: 400
+
+### TC-API-ORDER-001 - Create order
+
+**Tags:** @api @positive @smoke @P1 @AC5
+
+**Preconditions:** Valid token/session is available and the cart contains items.
+
+**Request:**
+- Method: POST
+- Endpoint: Order endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Cart items
+
+**Expected result:**
+- Status code: 201
+- Response: Order ID is returned.
+
+### TC-API-ORDER-002 - Create order with empty cart
+
+**Tags:** @api @negative @regression @P1 @AC5
+
+**Preconditions:** Valid token/session is available and the cart is empty.
+
+**Request:**
+- Method: POST
+- Endpoint: Order endpoint
+- Headers: Content-Type: application/json, Authorization: Bearer <token>
+- Body: Empty cart
+
+**Expected result:**
+- Status code: 400
+
+### TC-API-AUTH-004 - Request without token
+
+**Tags:** @api @negative @regression @P1 @AC5
+
+**Preconditions:** API endpoint is available.
+
+**Request:**
+- Method: GET
+- Endpoint: Protected API endpoint
+- Headers: None
+
+**Expected result:**
+- Status code: 401
+
+### TC-API-PERF-001 - p95 response time
+
+**Tags:** @api @positive @regression @P2 @AC5
+
+**Preconditions:** API endpoints are available.
+
+**Request:**
+- Method: Measured API calls
+- Endpoint: API endpoints
+- Headers: Valid token/session where required
+
+**Expected result:**
+- p95 response time: Below 800 ms
+
+## AC6 - Mobile-specific
 
 ### TC-MOBILE-IOS-001 - iOS responsive layout
 
 **Tags:** @ios @positive @smoke @P1 @AC6
 
-**Preconditions:** iPhone and tablet target devices are available and the app or Safari mobile web is open.
+**Preconditions:** iOS app or Safari mobile web is available.
 
 **Steps:**
-1. View login, Products, Cart and Checkout screens in portrait.
-2. View the same screens in landscape.
-3. Repeat on screen sizes from 5.4" to 6.9" and on a tablet.
+1. View the application on 5.4-inch to 6.9-inch screens and tablets.
 
-**Expected result:** Layout is responsive with no clipped or overlapping elements.
-
-### TC-MOBILE-IOS-002 - iOS gestures and keyboard
-
-**Tags:** @ios @positive @smoke @P1 @AC6
-
-**Preconditions:** iOS app or Safari mobile web is open at the supported screens.
-
-**Steps:**
-1. Tap available controls.
-2. Scroll the Product and Cart lists.
-3. Swipe on supported screens.
-4. Open the soft keyboard on checkout fields.
-
-**Expected result:** Tap, scroll and swipe gestures work, and the soft keyboard does not hide input fields or buttons.
-
-### TC-MOBILE-IOS-003 - iOS rotation preserves state
-
-**Tags:** @ios @positive @regression @P1 @AC6
-
-**Preconditions:** iOS app is open with items in the cart and checkout form data entered.
-
-**Steps:**
-1. Rotate the device from portrait to landscape.
-2. Open the cart and checkout screens.
-3. Verify entered form data.
-
-**Expected result:** Cart items and checkout form data remain unchanged after rotation.
-
-### TC-MOBILE-IOS-004 - iOS swipe-back and Safe Area
-
-**Tags:** @ios @positive @smoke @P2 @AC6
-
-**Preconditions:** iOS app or Safari mobile web is open at supported screens.
-
-**Steps:**
-1. Use iOS swipe-back where supported.
-2. Inspect screen edges and controls.
-
-**Expected result:** iOS swipe-back behavior works correctly and controls respect the Safe Area.
-
-### TC-MOBILE-IOS-005 - iOS network recovery without data loss
-
-**Tags:** @ios @negative @regression @P1 @AC6
-
-**Preconditions:** iOS app is open with cart or checkout data entered.
-
-**Steps:**
-1. Lose network connectivity.
-2. Restore network connectivity.
-3. Verify the app state.
-
-**Expected result:** A sensible network-loss or recovery message is shown and no cart or form data is lost.
+**Expected result:** The layout is responsive with no clipped or overlapping elements.
 
 ### TC-MOBILE-ANDROID-001 - Android responsive layout
 
 **Tags:** @android @positive @smoke @P1 @AC6
 
-**Preconditions:** Pixel and Samsung Android devices and tablet targets are available and the app or Chrome mobile web is open.
+**Preconditions:** Android app or Chrome mobile web is available.
 
 **Steps:**
-1. View login, Products, Cart and Checkout screens in portrait.
-2. View the same screens in landscape.
-3. Repeat on supported Android 13+ devices and tablet sizes.
+1. View the application on 5.4-inch to 6.9-inch screens and tablets.
 
-**Expected result:** Layout is responsive with no clipped or overlapping elements.
+**Expected result:** The layout is responsive with no clipped or overlapping elements.
+
+### TC-MOBILE-IOS-002 - iOS gestures and keyboard
+
+**Tags:** @ios @positive @regression @P2 @AC6
+
+**Preconditions:** iOS app or Safari mobile web is available.
+
+**Steps:**
+1. Use tap, scroll and swipe gestures.
+2. Open a field that displays the soft keyboard.
+
+**Expected result:** Gestures work and the soft keyboard does not hide input fields or buttons.
 
 ### TC-MOBILE-ANDROID-002 - Android gestures and keyboard
 
-**Tags:** @android @positive @smoke @P1 @AC6
+**Tags:** @android @positive @regression @P2 @AC6
 
-**Preconditions:** Android app or Chrome mobile web is open at supported screens.
+**Preconditions:** Android app or Chrome mobile web is available.
 
 **Steps:**
-1. Tap available controls.
-2. Scroll the Product and Cart lists.
-3. Swipe on supported screens.
-4. Open the soft keyboard on checkout fields.
+1. Use tap, scroll and swipe gestures.
+2. Open a field that displays the soft keyboard.
 
-**Expected result:** Tap, scroll and swipe gestures work, and the soft keyboard does not hide input fields or buttons.
+**Expected result:** Gestures work and the soft keyboard does not hide input fields or buttons.
 
-### TC-MOBILE-ANDROID-003 - Android rotation preserves state
+### TC-MOBILE-IOS-003 - iOS rotation
 
-**Tags:** @android @positive @regression @P1 @AC6
+**Tags:** @ios @positive @regression @P1 @AC6
 
-**Preconditions:** Android app is open with items in the cart and checkout form data entered.
+**Preconditions:** iOS app state includes cart and form data.
 
 **Steps:**
 1. Rotate the device from portrait to landscape.
-2. Open the cart and checkout screens.
-3. Verify entered form data.
 
-**Expected result:** Cart items and checkout form data remain unchanged after rotation.
+**Expected result:** Cart and form state are preserved.
 
-### TC-MOBILE-ANDROID-004 - Android hardware Back and permissions
+### TC-MOBILE-ANDROID-003 - Android rotation
 
-**Tags:** @android @positive @smoke @P2 @AC6
+**Tags:** @android @positive @regression @P1 @AC6
 
-**Preconditions:** Android app is open on a supported screen.
+**Preconditions:** Android app state includes cart and form data.
 
 **Steps:**
-1. Use the Android hardware Back button.
-2. Exercise app permissions when required.
+1. Rotate the device from portrait to landscape.
 
-**Expected result:** Hardware Back behavior is correct and permission behavior does not lose app state or prevent required app use.
+**Expected result:** Cart and form state are preserved.
 
-### TC-MOBILE-ANDROID-005 - Android network recovery without data loss
+### TC-MOBILE-IOS-004 - iOS background and network recovery
 
-**Tags:** @android @negative @regression @P1 @AC6
+**Tags:** @ios @positive @regression @P1 @AC6
 
-**Preconditions:** Android app is open with cart or checkout data entered.
-
-**Steps:**
-1. Lose network connectivity.
-2. Restore network connectivity.
-3. Verify the app state.
-
-**Expected result:** A sensible network-loss or recovery message is shown and no cart or form data is lost.
-
-### TC-NFR-WEB-001 - Performance glitch user login completes promptly
-
-**Tags:** @web @positive @smoke @P1 @AC7
-
-**Preconditions:** Browser is open on the Sauce Demo login page and `performance_glitch_user` is available.
+**Preconditions:** iOS app state is populated.
 
 **Steps:**
-1. Enter `performance_glitch_user` in the username field.
-2. Enter `secret_sauce` in the password field.
-3. Select Login.
-4. Measure the time until the Products page is shown.
+1. Background and foreground the app.
+2. Lose and recover network connectivity.
 
-**Expected result:** Login completes and the Products page is shown in under 5 seconds with no console errors or crashes.
+**Expected result:** A sensible message is shown and no data is lost.
 
-### TC-NFR-WEB-002 - Web checkout accessibility
+### TC-MOBILE-ANDROID-004 - Android background and network recovery
 
-**Tags:** @web @positive @smoke @P1 @AC7
+**Tags:** @android @positive @regression @P1 @AC6
 
-**Preconditions:** The standard user is logged in and items are in the cart.
+**Preconditions:** Android app state is populated.
 
 **Steps:**
-1. Inspect labels and accessibility names for controls in login, Products, Cart and Checkout.
-2. Inspect text and background contrast.
-3. Complete the checkout flow using keyboard or accessibility tooling.
+1. Background and foreground the app.
+2. Lose and recover network connectivity.
 
-**Expected result:** Every control has a label, contrast meets WCAG AA, and checkout can be completed.
+**Expected result:** A sensible message is shown and no data is lost.
 
-### TC-NFR-IOS-001 - VoiceOver checkout
+### TC-MOBILE-IOS-005 - iOS swipe-back and Safe Area
+
+**Tags:** @ios @positive @regression @P2 @AC6
+
+**Preconditions:** iOS app or Safari mobile web is available.
+
+**Steps:**
+1. Use swipe-back.
+2. Verify the Safe Area layout.
+
+**Expected result:** iOS swipe-back works and the layout respects Safe Area.
+
+### TC-MOBILE-ANDROID-005 - Android Back and permissions
+
+**Tags:** @android @positive @regression @P2 @AC6
+
+**Preconditions:** Android app or Chrome mobile web is available.
+
+**Steps:**
+1. Use the hardware Back button.
+2. Verify permissions behaviour.
+
+**Expected result:** Android hardware Back and permissions behaviour is correct.
+
+## AC7 - Non-functional
+
+### TC-A11Y-001 - Control labels
+
+**Tags:** @web @positive @regression @P2 @AC7
+
+**Preconditions:** Web application is available.
+
+**Steps:**
+1. Inspect controls and labels.
+
+**Expected result:** Every control has a label.
+
+### TC-A11Y-002 - WCAG AA contrast
+
+**Tags:** @web @positive @regression @P2 @AC7
+
+**Preconditions:** Web application is available.
+
+**Steps:**
+1. Check text and control contrast.
+
+**Expected result:** Contrast meets WCAG AA.
+
+### TC-A11Y-IOS-001 - VoiceOver checkout
 
 **Tags:** @ios @positive @smoke @P1 @AC7
 
-**Preconditions:** VoiceOver is enabled and the iOS app or Safari mobile web is open.
+**Preconditions:** iOS app or Safari mobile web is available and VoiceOver is enabled.
 
 **Steps:**
-1. Log in with a valid user.
-2. Add an item to the cart.
-3. Complete checkout using VoiceOver.
+1. Complete checkout using VoiceOver.
 
-**Expected result:** VoiceOver can identify controls and complete checkout.
+**Expected result:** Checkout can be completed using VoiceOver.
 
-### TC-NFR-ANDROID-001 - TalkBack checkout
+### TC-A11Y-ANDROID-001 - TalkBack checkout
 
 **Tags:** @android @positive @smoke @P1 @AC7
 
-**Preconditions:** TalkBack is enabled and the Android app or Chrome mobile web is open.
+**Preconditions:** Android app or Chrome mobile web is available and TalkBack is enabled.
 
 **Steps:**
-1. Log in with a valid user.
-2. Add an item to the cart.
-3. Complete checkout using TalkBack.
+1. Complete checkout using TalkBack.
 
-**Expected result:** TalkBack can identify controls and complete checkout.
+**Expected result:** Checkout can be completed using TalkBack.
+
+### TC-NFR-001 - Console and crashes
+
+**Tags:** @web @positive @regression @P2 @AC7
+
+**Preconditions:** Web application is available.
+
+**Steps:**
+1. Exercise the application.
+
+**Expected result:** No console errors or crashes occur.
+
+### TC-NFR-002 - Performance glitch user login
+
+**Tags:** @web @positive @regression @P1 @AC7
+
+**Preconditions:** Sauce Demo is available.
+
+**Steps:**
+1. Enter `performance_glitch_user` and `secret_sauce`.
+2. Click login.
+3. Measure login completion time.
+
+**Expected result:** Login completes in under 5 seconds.
 
 ## 📊 Tag Summary
 
 ### 1. Overview
 | 🧪 Total | 🌐 Web | 🤖 Android | 🍎 iOS | 🔌 API | 🔥 Smoke | 🔁 Regression |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **48** | 18 | 9 | 9 | 12 | 32 | 16 |
+| **48** | 22 | 7 | 7 | 12 | 13 | 35 |
 
 ### 2. Distribution
 | Category | Tag | Count | % | Bar |
 |---|---|---:|---:|---|
-| Platform | 🌐 `@web` | 18 | 38% | ████████ |
-| Platform | 🤖 `@android` | 9 | 19% | ████ |
-| Platform | 🍎 `@ios` | 9 | 19% | ████ |
-| Platform | 🔌 `@api` | 12 | 24% | █████ |
-| Type | ✅ `@positive` | 34 | 71% | ██████████████ |
-| Type | ⚠️ `@negative` | 14 | 29% | ██████ |
-| Suite | 🔥 `@smoke` | 32 | 67% | █████████████ |
-| Suite | 🔁 `@regression` | 16 | 33% | ███████ |
-| Priority | 🔴 `@P1` | 43 | 90% | ██████████████████ |
-| Priority | 🟠 `@P2` | 5 | 10% | ██ |
+| Platform | 🌐 `@web` | 22 | 46% | █████████ |
+| Platform | 🤖 `@android` | 7 | 15% | ███ |
+| Platform | 🍎 `@ios` | 7 | 15% | ███ |
+| Platform | 🔌 `@api` | 12 | 25% | █████ |
+| Type | ✅ `@positive` | 36 | 75% | ███████████████ |
+| Type | ⚠️ `@negative` | 12 | 25% | █████ |
+| Suite | 🔥 `@smoke` | 13 | 27% | █████ |
+| Suite | 🔁 `@regression` | 35 | 73% | ███████████████ |
+| Priority | 🔴 `@P1` | 28 | 58% | ████████████ |
+| Priority | 🟠 `@P2` | 20 | 42% | ████████ |
 | Priority | 🟢 `@P3` | 0 | 0% | |
 
 ### 3. Acceptance Criteria Coverage
 | AC | Description | 🌐 Web | 🤖 Android | 🍎 iOS | 🔌 API | ✅ Pos | ⚠️ Neg | Total |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `@AC1` | Login | 4 | 1 | 1 | — | 3 | 3 | **6** |
-| `@AC2` | Products and sorting | 5 | — | — | — | 5 | 0 | **5** |
-| `@AC3` | Cart | 2 | 1 | 1 | — | 4 | 0 | **4** |
-| `@AC4` | Checkout | 5 | 1 | 1 | — | 3 | 3 | **7** |
+| `@AC1` | Login | 4 | — | — | — | 1 | 3 | **4** |
+| `@AC2` | Products & sorting | 5 | — | — | — | 5 | — | **5** |
+| `@AC3` | Cart | 4 | 1 | 1 | — | 6 | — | **6** |
+| `@AC4` | Checkout | 5 | — | — | — | 2 | 3 | **5** |
 | `@AC5` | API | — | — | — | 12 | 6 | 6 | **12** |
-| `@AC6` | Mobile-specific | — | 5 | 5 | — | 8 | 2 | **10** |
-| `@AC7` | Non-functional | 2 | 1 | 1 | — | 4 | 0 | **4** |
-| **Total** | | **18** | **9** | **9** | **12** | **34** | **14** | **48** |
+| `@AC6` | Mobile-specific | — | 5 | 5 | — | 10 | — | **10** |
+| `@AC7` | Non-functional | 4 | 1 | 1 | — | 6 | — | **6** |
+| **Total** | | **22** | **7** | **7** | **12** | **36** | **12** | **48** |
 
 ### 4. Test Case Matrix
 | Test Case | AC | 🌐 | 🤖 | 🍎 | 🔌 | Type | Suite | Priority |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| TC-AUTH-WEB-001 | AC1 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-AUTH-WEB-002 | AC1 | ✅ | | | | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
-| TC-AUTH-WEB-003 | AC1 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-AUTH-WEB-004 | AC1 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-AUTH-IOS-001 | AC1 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-AUTH-ANDROID-001 | AC1 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-PRODUCT-WEB-001 | AC2 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-PRODUCT-WEB-002 | AC2 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-PRODUCT-WEB-003 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
-| TC-PRODUCT-WEB-004 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
-| TC-PRODUCT-WEB-005 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
-| TC-CART-WEB-001 | AC3 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CART-WEB-002 | AC3 | ✅ | | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
-| TC-CART-IOS-001 | AC3 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CART-ANDROID-001 | AC3 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CHECKOUT-WEB-001 | AC4 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CHECKOUT-WEB-002 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-CHECKOUT-WEB-003 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-CHECKOUT-WEB-004 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-CHECKOUT-WEB-005 | AC4 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CHECKOUT-IOS-001 | AC4 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-CHECKOUT-ANDROID-001 | AC4 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-LOGIN-001 | AC1 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-LOGIN-002 | AC1 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-LOGIN-003 | AC1 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
+| TC-LOGIN-004 | AC1 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
+| TC-PRODUCT-001 | AC2 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-SORT-001 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-SORT-002 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-SORT-003 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-SORT-004 | AC2 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-CART-001 | AC3 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-CART-002 | AC3 | ✅ | | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-CART-003 | AC3 | ✅ | | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-CART-004 | AC3 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-CART-005 | AC3 | | | ✅ | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-CART-006 | AC3 | | ✅ | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-CHECKOUT-001 | AC4 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-CHECKOUT-002 | AC4 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-CHECKOUT-003 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
+| TC-CHECKOUT-004 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
+| TC-CHECKOUT-005 | AC4 | ✅ | | | | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
 | TC-API-AUTH-001 | AC5 | | | | ✅ | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-API-AUTH-002 | AC5 | | | | ✅ | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
-| TC-API-AUTH-003 | AC5 | | | | ✅ | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
+| TC-API-AUTH-002 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-API-AUTH-003 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
 | TC-API-PRODUCT-001 | AC5 | | | | ✅ | ✅ Pos | 🔥 Smoke | 🔴 P1 |
 | TC-API-CART-001 | AC5 | | | | ✅ | ✅ Pos | 🔥 Smoke | 🔴 P1 |
 | TC-API-CART-002 | AC5 | | | | ✅ | ✅ Pos | 🔁 Reg | 🔴 P1 |
-| TC-API-CART-003 | AC5 | | | | ✅ | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
-| TC-API-CART-004 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-API-CART-003 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
+| TC-API-CART-004 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🟠 P2 |
 | TC-API-ORDER-001 | AC5 | | | | ✅ | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-API-ORDER-002 | AC5 | | | | ✅ | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
-| TC-API-AUTH-004 | AC5 | | | | ✅ | ⚠️ Neg | 🔥 Smoke | 🔴 P1 |
-| TC-API-PERF-001 | AC5 | | | | ✅ | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-API-ORDER-002 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-API-AUTH-004 | AC5 | | | | ✅ | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-API-PERF-001 | AC5 | | | | ✅ | ✅ Pos | 🔁 Reg | 🟠 P2 |
 | TC-MOBILE-IOS-001 | AC6 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-MOBILE-IOS-002 | AC6 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-MOBILE-IOS-002 | AC6 | | | ✅ | | ✅ Pos | 🔁 Reg | 🟠 P2 |
 | TC-MOBILE-IOS-003 | AC6 | | | ✅ | | ✅ Pos | 🔁 Reg | 🔴 P1 |
-| TC-MOBILE-IOS-004 | AC6 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🟠 P2 |
-| TC-MOBILE-IOS-005 | AC6 | | | ✅ | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
+| TC-MOBILE-IOS-004 | AC6 | | | ✅ | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-MOBILE-IOS-005 | AC6 | | | ✅ | | ✅ Pos | 🔁 Reg | 🟠 P2 |
 | TC-MOBILE-ANDROID-001 | AC6 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-MOBILE-ANDROID-002 | AC6 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-MOBILE-ANDROID-002 | AC6 | | ✅ | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
 | TC-MOBILE-ANDROID-003 | AC6 | | ✅ | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
-| TC-MOBILE-ANDROID-004 | AC6 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🟠 P2 |
-| TC-MOBILE-ANDROID-005 | AC6 | | ✅ | | | ⚠️ Neg | 🔁 Reg | 🔴 P1 |
-| TC-NFR-WEB-001 | AC7 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-NFR-WEB-002 | AC7 | ✅ | | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-NFR-IOS-001 | AC7 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
-| TC-NFR-ANDROID-001 | AC7 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-MOBILE-ANDROID-004 | AC6 | | ✅ | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
+| TC-MOBILE-ANDROID-005 | AC6 | | ✅ | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-A11Y-001 | AC7 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-A11Y-002 | AC7 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-A11Y-IOS-001 | AC7 | | | ✅ | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-A11Y-ANDROID-001 | AC7 | | ✅ | | | ✅ Pos | 🔥 Smoke | 🔴 P1 |
+| TC-NFR-001 | AC7 | ✅ | | | | ✅ Pos | 🔁 Reg | 🟠 P2 |
+| TC-NFR-002 | AC7 | ✅ | | | | ✅ Pos | 🔁 Reg | 🔴 P1 |
 
 ### 5. Execution Routing
 | Runner | Tags | Test Cases | Command |
-|---|---|:---:|---|
-| WebdriverIO (Web) | `@web` | 18 | `npx wdio run wdio.web.conf.ts` |
-| WebdriverIO + Appium (Android) | `@android` | 9 | `npx wdio run wdio.android.conf.ts` |
-| WebdriverIO + Appium (iOS) | `@ios` | 9 | `npx wdio run wdio.ios.conf.ts` |
+|---|---|---:|---|
+| WebdriverIO (Web) | `@web` | 22 | `npx wdio run wdio.web.conf.ts` |
+| WebdriverIO + Appium (Android) | `@android` | 7 | `npx wdio run wdio.android.conf.ts` |
+| WebdriverIO + Appium (iOS) | `@ios` | 7 | `npx wdio run wdio.ios.conf.ts` |
 | Postman + Newman (API) | `@api` | 12 | `newman run postman/collection.json -e postman/qa.json` |
