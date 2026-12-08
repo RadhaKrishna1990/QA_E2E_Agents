@@ -1,0 +1,36 @@
+{
+  "name": "saucedemo-e2e-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One WebdriverIO + Cucumber framework that runs the same tests on Web, Android and iOS, selected by tags",
+  "type": "module",
+  "scripts": {
+    "test:web": "wdio run config/wdio.web.conf.ts",
+    "test:android": "wdio run config/wdio.android.conf.ts",
+    "test:ios": "wdio run config/wdio.ios.conf.ts",
+    "test:smoke": "cross-env TAGS=@smoke npm run test:web",
+    "dryrun:web": "wdio run config/wdio.web.conf.ts --cucumberOpts.dryRun",
+    "appium:drivers": "appium driver install uiautomator2 && appium driver install xcuitest",
+    "typecheck": "tsc --noEmit",
+    "report": "allure generate reports/allure-results --clean -o reports/allure-report",
+    "report:open": "allure open reports/allure-report"
+  },
+  "devDependencies": {
+    "@axe-core/webdriverio": "^4.13.0",
+    "@types/node": "^26.6.11",
+    "@wdio/allure-reporter": "^9.33.1",
+    "@wdio/appium-service": "^9.33.1",
+    "@wdio/cli": "^9.33.1",
+    "@wdio/cucumber-framework": "^9.33.1",
+    "@wdio/globals": "^9.33.1",
+    "@wdio/local-runner": "^9.33.1",
+    "@wdio/spec-reporter": "^9.33.1",
+    "allure-commandline": "^2.46.2",
+    "appium": "^3.9.1",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "expect-webdriverio": "^7.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

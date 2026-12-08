@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node",
+      "@wdio/globals/types",
+      "@wdio/cucumber-framework",
+      "@wdio/appium-service",
+      "expect-webdriverio"
+    ]
+  },
+  "include": ["config/**/*.ts", "step-definitions/**/*.ts", "pageobjects/**/*.ts", "test-data/**/*.ts", "support/**/*.ts"]
+}
