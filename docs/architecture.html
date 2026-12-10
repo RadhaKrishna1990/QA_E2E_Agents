@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA E2E Agents · Architecture</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #1d2433; --muted: #5b6478; --line: #d9dde7;
+    --blue: #2f6fed; --blue-bg: #e8f0ff;
+    --green: #16884a; --green-bg: #e3f6ea;
+    --amber: #a8620a; --amber-bg: #fff3df;
+    --red: #c23a3a; --red-bg: #fde9e9;
+    --violet: #6d4bd8; --violet-bg: #efeaff;
+    --teal: #0f7c86; --teal-bg: #e0f5f6;
+    --grey-bg: #eef0f5;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --card: #1b1f29; --ink: #e8ebf2; --muted: #9aa3b5; --line: #2e3442;
+      --blue: #7aa5ff; --blue-bg: #1d2a45; --green: #5fd395; --green-bg: #173226;
+      --amber: #f1b25a; --amber-bg: #3a2c14; --red: #ff8a8a; --red-bg: #3d1d1d;
+      --violet: #b19cff; --violet-bg: #2a2345; --teal: #5fd0da; --teal-bg: #15343a; --grey-bg: #252a36;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  a { color: var(--blue); }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--grey-bg); padding: 1px 5px; border-radius: 5px; }
+  pre { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--grey-bg); padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; margin: 0; }
+
+  header { background: linear-gradient(135deg, #1f3b8f, #2f6fed 55%, #6d4bd8); color: #fff; padding: 48px 24px 40px; }
+  header .wrap { max-width: 1120px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -0.5px; }
+  header p { margin: 0; max-width: 760px; font-size: 17px; opacity: .92; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pills span { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+  nav .wrap { max-width: 1120px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; padding: 0 16px; }
+  nav a { text-decoration: none; color: var(--muted); padding: 12px 10px; font-size: 14px; white-space: nowrap; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--ink); border-bottom-color: var(--blue); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 8px 24px 64px; }
+  section { margin-top: 44px; }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .lead { color: var(--muted); margin: 0 0 20px; max-width: 820px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+
+  /* ---------- Pipeline ---------- */
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 34px; position: relative; }
+  .step { position: relative; border-radius: var(--radius); padding: 14px 14px 12px; border: 1px solid var(--line); background: var(--card); min-height: 108px; }
+  .step .n { position: absolute; top: -11px; left: 12px; background: var(--ink); color: var(--card); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; }
+  .step b { display: block; font-size: 15px; margin-top: 4px; }
+  .step small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .step.out { font-size: 12px; }
+  .step .out { display: inline-block; margin-top: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .step::after { content: "➜"; position: absolute; right: -27px; top: 42%; color: var(--muted); font-size: 18px; }
+  .step.last-in-row::after { content: "↓"; right: 46%; top: auto; bottom: -27px; }
+  .step.end::after { display: none; }
+  .k-read { background: var(--blue-bg); border-color: transparent; }
+  .k-build { background: var(--violet-bg); border-color: transparent; }
+  .k-you { background: var(--amber-bg); border-color: transparent; border-style: dashed; }
+  .k-run { background: var(--green-bg); border-color: transparent; }
+  .k-defect { background: var(--red-bg); border-color: transparent; }
+  .k-ship { background: var(--teal-bg); border-color: transparent; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+  .note { margin-top: 16px; padding: 12px 14px; border-left: 4px solid var(--amber); background: var(--amber-bg); border-radius: 8px; font-size: 14px; }
+
+  /* ---------- Agent cards ---------- */
+  .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .agent { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; border-top: 4px solid var(--c); }
+  .agent h3 { margin: 0 0 4px; font-size: 16px; }
+  .agent p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .agent dl { margin: 0; display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; font-size: 13px; }
+  .agent dt { color: var(--muted); }
+  .agent dd { margin: 0; }
+  .agent .ex { margin-top: 10px; font-size: 12.5px; }
+
+  /* ---------- Generic diagram boxes ---------- */
+  .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .box { border-radius: 10px; padding: 10px 12px; font-size: 13.5px; text-align: center; border: 1px solid var(--line); background: var(--card); }
+  .box b { display: block; font-size: 14px; }
+  .box small { color: var(--muted); }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; padding: 0 8px; }
+  .file { font: 12.5px ui-monospace, Menlo, monospace; background: var(--grey-bg); border: 1px dashed var(--line); }
+
+  /* data flow */
+  .dataflow { display: grid; grid-template-columns: 1.1fr 40px 1fr 40px 1.1fr; gap: 10px 0; align-items: center; }
+  .dataflow .arrow { padding: 0; }
+
+  /* layered framework */
+  .layers { display: grid; gap: 10px; }
+  .layer { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: stretch; }
+  .layer > .label { border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px; display: flex; flex-direction: column; justify-content: center; }
+  .layer > .label small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .layer .row { display: grid; gap: 10px; }
+  .row.c1 { grid-template-columns: 1fr; }
+  .row.c2 { grid-template-columns: repeat(2, 1fr); }
+  .row.c3 { grid-template-columns: repeat(3, 1fr); }
+  .row.c4 { grid-template-columns: repeat(4, 1fr); }
+  .down { text-align: center; color: var(--muted); font-size: 16px; line-height: 1; }
+
+  /* tag routing */
+  .tagline { font: 15px ui-monospace, Menlo, monospace; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tag { padding: 5px 10px; border-radius: 8px; font-weight: 600; }
+  .routes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .route { border-radius: 10px; padding: 14px; }
+  .route code { background: transparent; padding: 0; }
+  .route .dev { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+  /* decision */
+  .decision { display: grid; grid-template-columns: 1fr 40px 1.2fr 40px 1.4fr; align-items: center; }
+  .classes { display: grid; gap: 8px; }
+  .classes .box { text-align: left; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+
+  @media (max-width: 860px) {
+    .pipeline { grid-template-columns: 1fr 1fr; }
+    .step.last-in-row::after { content: "➜"; right: -27px; top: 42%; bottom: auto; }
+    .step:nth-child(2n)::after { content: "↓"; right: 46%; top: auto; bottom: -27px; }
+    .routes, .row.c3, .row.c4 { grid-template-columns: 1fr 1fr; }
+    .layer { grid-template-columns: 1fr; }
+    .dataflow, .decision { grid-template-columns: 1fr; }
+    .dataflow .arrow, .decision .arrow { transform: rotate(90deg); }
+    .two { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>QA E2E Agents</h1>
+    <p>A team of AI agents that turns a Jira user story into tested, reviewed automation code for <b>Web, Android and iOS</b>, runs it with screenshots and videos, raises real defects in Jira, and opens the pull request.</p>
+    <div class="pills">
+      <span>10 agents · .github/agents/</span><span>WebdriverIO 9 + Cucumber</span><span>Appium 3 (UiAutomator2 · XCUITest)</span><span>TypeScript</span><span>Allure</span><span>Jira · GitHub MCP</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#flow">1 · End-to-end flow</a>
+  <a href="#agents">2 · The agents</a>
+  <a href="#handover">3 · Hand-over files</a>
+  <a href="#framework">4 · Framework layers</a>
+  <a href="#tags">5 · Tag routing</a>
+  <a href="#run">6 · Run, evidence &amp; defects</a>
+  <a href="#start">7 · Getting started</a>
+</div></nav>
+
+<main>
+
+<!-- ============================== 1. FLOW ============================== -->
+<section id="flow">
+  <h2>1 · End-to-end flow</h2>
+  <p class="lead">The <b>Orchestrator</b> calls each agent in order. It only coordinates. Every box is done by its own agent, and the dashed boxes wait for you.</p>
+
+  <div class="card">
+    <div class="pipeline">
+      <div class="step k-read"><span class="n">1</span><b>User Story Reader</b><small>Reads the story from Jira / Confluence</small><span class="out">user-story.md</span></div>
+      <div class="step k-read"><span class="n">2</span><b>Manual Testcase Generator</b><small>Writes tagged positive &amp; negative test cases</small><span class="out">scenarios.md</span></div>
+      <div class="step k-build"><span class="n">3</span><b>WDIO Framework Setup</b><small>Framework, Appium drivers, simulator &amp; emulator</small><span class="out">automation/</span></div>
+      <div class="step k-you last-in-row"><span class="n">4</span><b>You pick test cases</b><small>Which test case(s) to automate?</small></div>
+
+      <div class="step k-build"><span class="n">5</span><b>WDIO Script Generator</b><small>Features, steps, page objects</small><span class="out">automation/features …</span></div>
+      <div class="step k-build"><span class="n">6</span><b>Code Reviewer</b><small>POM · SOLID · DRY · quality</small><span class="out">review.md</span></div>
+      <div class="step k-run"><span class="n">7</span><b>Test Case Executor</b><small>Runs the chosen tests once, saves screenshots &amp; videos</small><span class="out">execution-report.md · evidence/</span></div>
+      <div class="step k-defect last-in-row"><span class="n">8</span><b>Defect Identifier</b><small><b style="display:inline;font-size:13px">Automatic</b> when a test fails · raises Jira bugs</small><span class="out">defects.md · Jira</span></div>
+
+      <div class="step k-you"><span class="n">9</span><b>You approve a PR?</b><small>Nothing is pushed as a PR without your yes</small></div>
+      <div class="step k-ship"><span class="n">10</span><b>Create Pull Request</b><small>Branch, commit, push, open PR</small><span class="out">GitHub PR</span></div>
+      <div class="step k-build"><span class="n">11</span><b>Code Reviewer</b><small>Reviews the pull request</small><span class="out">review.md</span></div>
+      <div class="step end"><span class="n">12</span><b>Summary</b><small>Results, Jira keys, evidence folder, PR link</small></div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:var(--blue-bg)"></i>Read &amp; design</span>
+      <span><i style="background:var(--violet-bg)"></i>Build &amp; review</span>
+      <span><i style="background:var(--green-bg)"></i>Run</span>
+      <span><i style="background:var(--red-bg)"></i>Defects</span>
+      <span><i style="background:var(--teal-bg)"></i>Ship</span>
+      <span><i style="background:var(--amber-bg);border:1px dashed var(--amber)"></i>Waits for you</span>
+    </div>
+    <div class="note"><b>Platform not ready?</b> If step 7 finds a missing driver, simulator or emulator, it skips that platform. The Orchestrator asks you, calls <b>WDIO Framework Setup</b> for that platform only, then re-runs just the skipped tests.</div>
+  </div>
+</section>
+
+<!-- ============================== 2. AGENTS ============================== -->
+<section id="agents">
+  <h2>2 · The agents</h2>
+  <p class="lead">One job each. An agent never does another agent's work; it hands over instead. Pick any of them from the Copilot Chat agent dropdown.</p>
+
+  <div class="agents">
+    <div class="agent" style="--c:var(--ink)"><h3>Orchestrator</h3><p>Runs the whole flow by calling the other agents in order.</p>
+      <dl><dt>Writes</dt><dd>Progress log, final summary</dd><dt>Never</dt><dd>Does any agent's own work</dd></dl>
+      <div class="ex"><code>Run the QA flow for KAN-1</code></div></div>
+
+    <div class="agent" style="--c:var(--blue)"><h3>User Story Reader</h3><p>Copies the story from Jira or Confluence, unchanged.</p>
+      <dl><dt>Writes</dt><dd><code>artifacts/user-story.md</code></dd><dt>Never</dt><dd>Adds or interprets requirements</dd></dl>
+      <div class="ex"><code>Read KAN-1</code></div></div>
+
+    <div class="agent" style="--c:var(--blue)"><h3>Manual Testcase Generator</h3><p>Writes tagged positive and negative test cases plus a tag summary.</p>
+      <dl><dt>Writes</dt><dd><code>artifacts/scenarios.md</code></dd><dt>Never</dt><dd>Writes code or runs tests</dd></dl>
+      <div class="ex"><code>Generate test cases</code></div></div>
+
+    <div class="agent" style="--c:var(--violet)"><h3>WDIO Framework Setup</h3><p>Creates the framework; installs Appium drivers; boots the iOS simulator (DeviceHub window) and Android emulator.</p>
+      <dl><dt>Writes</dt><dd><code>automation/</code> configs &amp; base files</dd><dt>Never</dt><dd>Writes or runs tests</dd></dl>
+      <div class="ex"><code>Set up all platforms</code> · <code>Set up iOS</code> · <code>Framework setup</code> (asks)</div></div>
+
+    <div class="agent" style="--c:var(--violet)"><h3>WDIO Script Generator</h3><p>Turns test cases into Cucumber features, step definitions and page objects.</p>
+      <dl><dt>Writes</dt><dd><code>features/</code>, <code>step-definitions/</code>, <code>pageobjects/</code></dd><dt>Never</dt><dd>Runs tests, changes configs</dd></dl>
+      <div class="ex"><code>Automate TC-LOGIN-001</code></div></div>
+
+    <div class="agent" style="--c:var(--violet)"><h3>Code Reviewer</h3><p>Reviews the changed code with severities and a verdict.</p>
+      <dl><dt>Writes</dt><dd><code>artifacts/review.md</code></dd><dt>Never</dt><dd>Changes code</dd></dl>
+      <div class="ex"><code>Review my changes</code></div></div>
+
+    <div class="agent" style="--c:var(--green)"><h3>Test Case Executor</h3><p>Runs the test cases you name, by ID or in plain words. Hands failures to the Defect Identifier automatically.</p>
+      <dl><dt>Writes</dt><dd><code>execution-report.md</code>, <code>evidence/</code></dd><dt>Never</dt><dd>Sets up devices, raises bugs itself</dd></dl>
+      <div class="ex"><code>Run the iOS login tests</code> · <code>Run TC-LOGIN-001 on Firefox</code></div></div>
+
+    <div class="agent" style="--c:var(--green)"><h3>Execution Router</h3><p>Runs groups of tests by tag across platforms. Also hands failures over automatically.</p>
+      <dl><dt>Writes</dt><dd><code>execution-report.md</code>, <code>evidence/</code></dd><dt>Never</dt><dd>Sets up devices, raises bugs itself</dd></dl>
+      <div class="ex"><code>Run smoke on web and android</code></div></div>
+
+    <div class="agent" style="--c:var(--red)"><h3>Defect Identifier</h3><p>Separates real product defects from script and environment issues, then raises them in Jira with evidence.</p>
+      <dl><dt>Writes</dt><dd><code>artifacts/defects.md</code>, Jira issues</dd><dt>Never</dt><dd>Runs tests; closes Jira issues</dd></dl>
+      <div class="ex"><code>Analyse the last run and raise defects</code></div></div>
+
+    <div class="agent" style="--c:var(--teal)"><h3>Create Pull Request</h3><p>Branch, commit and push; opens a PR against <code>main</code> only when you ask.</p>
+      <dl><dt>Writes</dt><dd>Git branch, pull request</dd><dt>Never</dt><dd>Opens a PR without your yes</dd></dl>
+      <div class="ex"><code>Create a pull request</code></div></div>
+  </div>
+</section>
+
+<!-- ============================== 3. HANDOVER ============================== -->
+<section id="handover">
+  <h2>3 · Hand-over files</h2>
+  <p class="lead">Agents don't talk to each other directly. Each one writes a file in <code>artifacts/</code> that the next one reads. That makes every step visible and re-runnable.</p>
+
+  <div class="card">
+    <div class="dataflow">
+      <div class="box" style="background:var(--blue-bg)"><b>Jira / Confluence</b><small>Story KAN-1</small></div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--blue-bg)"><b>User Story Reader</b></div>
+      <div class="arrow">➜</div>
+      <div class="box file">artifacts/user-story.md</div>
+
+      <div class="box file">artifacts/user-story.md</div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--blue-bg)"><b>Manual Testcase Generator</b></div>
+      <div class="arrow">➜</div>
+      <div class="box file">artifacts/scenarios.md</div>
+
+      <div class="box file">artifacts/scenarios.md</div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--violet-bg)"><b>WDIO Script Generator</b></div>
+      <div class="arrow">➜</div>
+      <div class="box file">automation/features · steps · pages</div>
+
+      <div class="box file">git diff</div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--violet-bg)"><b>Code Reviewer</b></div>
+      <div class="arrow">➜</div>
+      <div class="box file">artifacts/review.md</div>
+
+      <div class="box file">automation/features</div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--green-bg)"><b>Test Case Executor</b><small>or Execution Router</small></div>
+      <div class="arrow">➜</div>
+      <div class="box file">artifacts/execution-report.md<br>artifacts/evidence/&lt;RUN_ID&gt;/</div>
+
+      <div class="box file">execution-report.md + evidence</div>
+      <div class="arrow">➜</div>
+      <div class="box" style="background:var(--red-bg)"><b>Defect Identifier</b></div>
+      <div class="arrow">➜</div>
+      <div class="box file">artifacts/defects.md<br>+ Jira issue (e.g. KAN-7)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4. FRAMEWORK ============================== -->
+<section id="framework">
+  <h2>4 · Framework layers</h2>
+  <p class="lead">One WebdriverIO project, one set of tests, three platforms. A test is written once in business language; the page object picks the right selector for the platform it runs on.</p>
+
+  <div class="card layers">
+    <div class="layer">
+      <div class="label" style="background:var(--blue-bg)">Feature files<small>features/*.feature</small></div>
+      <div class="row c1"><div class="box"><b>Cucumber scenarios with tags</b><small><code>@TC-LOGIN-001 @web @positive @smoke @P1 @AC1</code>: no platform words in the steps</small></div></div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--blue-bg)">Step definitions<small>step-definitions/</small></div>
+      <div class="row c4">
+        <div class="box">login.steps</div><div class="box">products · cart</div><div class="box">checkout</div><div class="box">mobile · non-functional</div>
+      </div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--violet-bg)">Page objects<small>pageobjects/</small></div>
+      <div class="row c2">
+        <div class="box"><b>BasePage · <code>$sel({ web, android, ios })</code></b><small>One page object serves all platforms</small></div>
+        <div class="box"><b>One per screen</b><small>login · inventory · product · cart · checkout · header component</small></div>
+      </div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--grey-bg)">Support<small>support/ · test-data/</small></div>
+      <div class="row c4">
+        <div class="box"><b>evidence.ts</b><small>screenshots &amp; videos</small></div>
+        <div class="box"><b>journeys · context</b><small>shared flows, state</small></div>
+        <div class="box"><b>accessibility · layout</b><small>axe, clipping</small></div>
+        <div class="box"><b>test-data</b><small>users, products, checkout</small></div>
+      </div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--violet-bg)">Configs<small>config/</small></div>
+      <div class="row c3">
+        <div class="box" style="background:var(--blue-bg)"><b>wdio.web.conf</b><small>@web · BROWSER · video reporter</small></div>
+        <div class="box" style="background:var(--green-bg)"><b>wdio.android.conf</b><small>@android · UiAutomator2</small></div>
+        <div class="box" style="background:var(--amber-bg)"><b>wdio.ios.conf</b><small>@ios · XCUITest</small></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="label" style="background:transparent"></div>
+      <div class="row c1"><div class="box" style="background:var(--grey-bg)"><b>wdio.shared.conf</b><small>Cucumber · spec + Allure reporters · timeouts · evidence hooks (beforeScenario / afterStep / afterScenario)</small></div></div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--green-bg)">Drivers &amp; devices</div>
+      <div class="row c3">
+        <div class="box"><b>Chrome · Firefox · Edge · Safari</b><small>browser drivers downloaded by WebdriverIO</small></div>
+        <div class="box"><b>Appium UiAutomator2</b><small>Android emulator → Chrome</small></div>
+        <div class="box"><b>Appium XCUITest</b><small>iPhone 16 simulator → Safari (DeviceHub window)</small></div>
+      </div>
+    </div>
+    <div class="down">↓</div>
+    <div class="layer">
+      <div class="label" style="background:var(--red-bg)">Output</div>
+      <div class="row c3">
+        <div class="box file">artifacts/evidence/&lt;RUN_ID&gt;/</div>
+        <div class="box file">reports/allure-report</div>
+        <div class="box file">artifacts/execution-report.md</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 5. TAGS ============================== -->
+<section id="tags">
+  <h2>5 · Tag routing</h2>
+  <p class="lead">Tags travel unchanged from the manual test case to the feature file. They decide where a test runs, how it can be selected, and the Jira priority of its defects.</p>
+
+  <div class="card">
+    <div class="tagline">
+      <span class="tag" style="background:var(--grey-bg)">@TC-IOS-LOGIN-001</span>
+      <span class="tag" style="background:var(--amber-bg)">@ios</span>
+      <span class="tag" style="background:var(--green-bg)">@positive</span>
+      <span class="tag" style="background:var(--violet-bg)">@smoke</span>
+      <span class="tag" style="background:var(--red-bg)">@P1</span>
+      <span class="tag" style="background:var(--blue-bg)">@AC1</span>
+    </div>
+    <div class="routes">
+      <div class="route" style="background:var(--blue-bg)"><b>@web</b><br><code>wdio.web.conf.ts</code><div class="dev">Chrome, Firefox, Edge, Safari</div></div>
+      <div class="route" style="background:var(--green-bg)"><b>@android</b><br><code>wdio.android.conf.ts</code><div class="dev">Appium UiAutomator2 → emulator</div></div>
+      <div class="route" style="background:var(--amber-bg)"><b>@ios</b><br><code>wdio.ios.conf.ts</code><div class="dev">Appium XCUITest → simulator</div></div>
+      <div class="route" style="background:var(--grey-bg)"><b>@api</b><br><code>newman run …</code><div class="dev">Postman collection</div></div>
+    </div>
+    <table style="margin-top:18px">
+      <tr><th>Tag</th><th>Used for</th></tr>
+      <tr><td><code>@TC-…</code></td><td>Run one exact test case (Test Case Executor)</td></tr>
+      <tr><td><code>@smoke</code> · <code>@regression</code></td><td>Run a suite (Execution Router)</td></tr>
+      <tr><td><code>@P1</code> · <code>@P2</code> · <code>@P3</code></td><td>Priority; becomes Jira priority High / Medium / Low</td></tr>
+      <tr><td><code>@AC&lt;n&gt;</code></td><td>Traceability to the acceptance criterion</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================== 6. RUN ============================== -->
+<section id="run">
+  <h2>6 · Run, evidence &amp; defects</h2>
+  <p class="lead">What happens after you type <code>Run TC-…</code> in the Test Case Executor.</p>
+
+  <div class="card">
+    <div class="flow" style="gap:0;row-gap:12px">
+      <div class="box" style="background:var(--amber-bg)"><b>Your request</b><small>ID or plain words</small></div><div class="arrow">➜</div>
+      <div class="box"><b>Find test cases</b><small>by tag, title, steps</small></div><div class="arrow">➜</div>
+      <div class="box"><b>Check platform</b><small>driver · device</small></div><div class="arrow">➜</div>
+      <div class="box" style="background:var(--green-bg)"><b>Run once</b><small>RUN_ID per request</small></div><div class="arrow">➜</div>
+      <div class="box"><b>Report</b><small>execution-report.md</small></div><div class="arrow">➜</div>
+      <div class="box" style="background:var(--red-bg)"><b>Any failure?</b><small>→ Defect Identifier</small></div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-top:0">Evidence per run</h3>
+      <pre>artifacts/evidence/&lt;RUN_ID&gt;/
+├── screenshots/
+│   ├── TC-…-&lt;platform&gt;-passed.png    final screen
+│   ├── TC-…-&lt;platform&gt;-failed.png
+│   └── TC-…-&lt;platform&gt;-failed-step.png
+└── videos/
+    ├── TC-…-ios.mp4       Xcode simctl recorder
+    ├── TC-…-android.mp4   Appium screen recording
+    └── TC-…-CHROME-….webm wdio-video-reporter</pre>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:0"><code>VIDEO=on</code> keeps all videos (default), <code>failed</code> only failures, <code>off</code> none. Evidence is git-ignored and stays on your machine.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">How a failure is classified</h3>
+      <div class="classes">
+        <div class="box" style="background:var(--red-bg)"><b>Product defect → raised in Jira</b><small>App differs from the expected result: wrong sort, text, price, layout…</small></div>
+        <div class="box"><b>Script issue → not raised</b><small>Locator, timing, test data, step code; fix suggested in defects.md</small></div>
+        <div class="box"><b>Environment issue → not raised</b><small>Driver, device, network, browser unavailable</small></div>
+        <div class="box"><b>Needs review → not raised</b><small>Not sure; a person decides</small></div>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:0">Before creating an issue it searches Jira for an open duplicate and comments on it instead. Example: the <code>problem_user</code> sort bug became <b>KAN-7</b>, linked to KAN-1.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 7. START ============================== -->
+<section id="start">
+  <h2>7 · Getting started</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="margin-top:0">Prerequisites</h3>
+      <table>
+        <tr><td>All</td><td>Node.js 20+, VS Code with GitHub Copilot Chat</td></tr>
+        <tr><td>Jira</td><td><code>atlassian</code> MCP server signed in (<code>.vscode/mcp.json</code>)</td></tr>
+        <tr><td>PRs</td><td><code>github</code> MCP server signed in</td></tr>
+        <tr><td>iOS</td><td>macOS + Xcode (27+ shows the simulator in DeviceHub)</td></tr>
+        <tr><td>Android</td><td>Android SDK with an emulator</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">First run</h3>
+<pre>cd automation
+npm install
+cp .env.example .env   # optional
+
+# in Copilot Chat
+WDIO Framework Setup  →  Set up all platforms
+Test Case Executor    →  Run the iOS login tests</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">Project structure</h3>
+<pre>.
+├── .github/agents/          the 10 agents (one Markdown file each)
+├── artifacts/               hand-over files between agents
+│   ├── user-story.md · scenarios.md · review.md
+│   ├── execution-report.md · defects.md
+│   └── evidence/&lt;RUN_ID&gt;/   screenshots and videos (git-ignored)
+├── automation/              WebdriverIO framework
+│   ├── config/              shared + web / android / ios
+│   ├── features/            tagged Cucumber features
+│   ├── step-definitions/    shared by all platforms
+│   ├── pageobjects/         one per screen, $sel({ web, android, ios })
+│   ├── support/             evidence, accessibility, mobile helpers
+│   └── test-data/
+└── docs/architecture.html   this page</pre>
+  </div>
+</section>
+
+</main>
+<footer>QA E2E Agents · open this file in any browser · see also <a href="../README.md">README.md</a></footer>
+</body>
+</html>

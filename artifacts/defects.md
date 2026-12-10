@@ -1,0 +1,3 @@
+| TC ID | Platform | Class | Reason | Jira key | Link |
+|---|---|---|---|---|---|
+| TC-DEFECT-DEMO-001 | Web (Chrome 158, headless) | Product defect | The `problem_user` inventory remained in Name (A to Z) order after selecting Price (low to high); received prices were $29.99, $9.99, $15.99, $49.99, $7.99, $15.99, while ascending order requires $7.99, $9.99, $15.99, $15.99, $29.99, $49.99. This differs from AC2. | [KAN-7](https://radhakrishnaparvatam.atlassian.net/browse/KAN-7) (Task; project has no Bug type) | [KAN-7](https://radhakrishnaparvatam.atlassian.net/browse/KAN-7) — linked to parent story KAN-1. |

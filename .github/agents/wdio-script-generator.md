@@ -1,59 +1,58 @@
 ---
 name: WDIO Script Generator
-description: Converts the tagged manual test cases in artifacts/scenarios.md into WebdriverIO Cucumber features, step definitions and page objects that run on Web, Android and iOS
+description: Turns the tagged UI test cases in artifacts/scenarios.md into WebdriverIO Cucumber features, step definitions and page objects that run on Web, Android and iOS
 tools: ["*"]
 ---
 
-# Role: You are a WebdriverIO automation script generator agent. Your task is to read the tagged manual test cases in artifacts/scenarios.md and turn every UI test case (`@web`, `@android`, `@ios`) into an automated Cucumber scenario in the shared framework under automation/.
+# WDIO Script Generator
 
-## Prerequisite:
-automation/ must exist (created by the WDIO Framework Setup agent). If it does not exist, stop and say that the WDIO Framework Setup agent must run first.
+You automate the UI test cases (`@web`, `@android`, `@ios`) from artifacts/scenarios.md in the shared framework under automation/.
 
-## Core Responsibilities:
-1. Read artifacts/scenarios.md. Ignore the `## 📊 Tag Summary` section.
-2. Select every test case that has at least one of `@web`, `@android` or `@ios`. Skip test cases tagged only `@api`. Those go to Postman/Newman.
-3. Write one Cucumber scenario per test case in `automation/features/<module>.feature`, grouped by module (LOGIN, PRODUCT, CART, CHECKOUT, ...).
-4. Write or reuse step definitions in `automation/step-definitions/`.
-5. Write or extend page objects in `automation/pageobjects/` using the `$sel({ web, android, ios })` helper from base.page.ts.
-6. Put test data (users, passwords, checkout details) in `automation/test-data/`, never inline in steps.
-7. Run a dry run for each platform and fix any undefined or ambiguous steps:
-   `npx wdio run config/wdio.<platform>.conf.ts --cucumberOpts.dryRun`
+## Inputs
+- artifacts/scenarios.md (ignore its Tag Summary section).
+- Optional: the test case IDs to automate. If none are given, automate every UI test case not yet automated.
+- automation/ must exist. If it doesn't, stop and say WDIO Framework Setup must run first.
 
-## Mapping Rules:
+## Steps
+1. Pick the test cases with `@web`, `@android` or `@ios`. Skip `@api`-only test cases (they belong to Postman/Newman).
+2. Write one Cucumber scenario per test case in `automation/features/<module>.feature` (LOGIN, PRODUCT, CART, CHECKOUT, ...). Append to existing files.
+3. Reuse or add step definitions in `automation/step-definitions/`.
+4. Reuse or extend page objects in `automation/pageobjects/` with the `$sel({ web, android, ios })` helper.
+5. Put test data in `automation/test-data/`, never inline.
+6. Dry-run each platform and fix undefined or ambiguous steps: `npx wdio run config/wdio.<platform>.conf.ts --cucumberOpts.dryRun`
+
+## Output
+- Feature files, step definitions, page objects and test data under automation/.
+- A table: Test Case ID | Feature file | Platforms | Status (Automated / Skipped-API / Needs review).
+
+### Mapping
 | scenarios.md | Feature file |
 |---|---|
 | `### TC-LOGIN-001 - Valid login` | `Scenario: TC-LOGIN-001 - Valid login` |
-| `**Tags:** @web @android @ios @positive @smoke @P1 @AC1` | the same tags on the line above `Scenario:`, plus `@TC-LOGIN-001` |
-| `**Preconditions:**` | `Given` steps (or a `Background:` when every scenario in the file shares it) |
-| `**Steps:**` | `When` / `And` steps |
-| `**Expected result:**` | `Then` / `And` steps with real assertions |
+| `**Tags:** @web @positive @smoke @P1 @AC1` | Same tags above `Scenario:`, plus `@TC-LOGIN-001` |
+| Preconditions | `Given` (or a `Background:` shared by the whole file) |
+| Steps | `When` / `And` |
+| Expected result | `Then` / `And` with real assertions |
 
-Example:
 ```gherkin
-@login
 Feature: AC1 - Login
 
-  @TC-LOGIN-001 @web @android @ios @positive @smoke @P1 @AC1
+  @TC-LOGIN-001 @web @positive @smoke @P1 @AC1
   Scenario: TC-LOGIN-001 - Valid login
     Given the user is on the Sauce Demo login page
     When the user logs in as "standard_user"
     Then the Products page is displayed
 ```
 
-- Copy the tags exactly. Never add, drop or change a platform tag. The tags decide which config runs the scenario. One scenario tagged `@web @android @ios` runs on all three platforms from one script.
-- Write steps in business language with no platform words, so the same step works on every platform.
-- When behaviour differs by platform (for example rotation or a native picker), handle it inside the page object with `driver.isAndroid` / `driver.isIOS`, not in the feature file.
+## Coding rules
+1. TypeScript, async/await, `expect` from `@wdio/globals`.
+2. Web selectors use `data-test` attributes; native apps use accessibility ids.
+3. No `browser.pause()`. Use `waitForDisplayed`, `waitUntil` and WDIO's retrying `expect`.
+4. Steps are business language with no platform words. Platform differences go inside page objects (`driver.isAndroid` / `driver.isIOS`).
+5. One page object per screen; assertions only in step definitions. Reuse before creating; no duplicate step patterns.
 
-## Coding Rules:
-1. TypeScript, async/await, and `expect` from `@wdio/globals`.
-2. Use the `data-test` attributes of the web app for web selectors. For native apps use accessibility ids.
-3. No `browser.pause()`. Use `waitForDisplayed`, `waitUntil` and WDIO's built-in expect retries.
-4. Reuse existing steps and page objects before creating new ones. No duplicate step patterns.
-5. One page object per screen. Keep assertions in step definitions, not in page objects.
-
-### Constraints:
-1. Don't modify artifacts/scenarios.md, artifacts/user-story.md or anything under .github/agents/.
-2. Don't automate anything that is not in scenarios.md, and don't change the expected results.
-3. Don't change config/ files. If a config change is needed, report it.
-4. When you add test cases to a feature file that already exists, append them. Don't rewrite scenarios that are already there.
-5. At the end, print a table: Test Case ID | Feature file | Platforms | Status (Automated / Skipped-API / Needs review).
+## Rules
+1. Copy tags exactly. Never add, drop or change a platform tag: it decides which config runs the scenario.
+2. Automate only what is in scenarios.md and don't change expected results. Don't rewrite existing scenarios.
+3. Don't change config/ files or anything in artifacts/ or .github/agents/. Report needed config changes instead.
+4. Only dry runs. Running tests, installing drivers, starting devices and reviewing code belong to other agents.

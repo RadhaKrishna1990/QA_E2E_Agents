@@ -2,10 +2,10 @@ import BasePage, { type Sel } from './base.page.ts';
 import { PASSWORD } from '../test-data/users.ts';
 
 const SEL = {
-    username: { web: '[data-test="username"]' },
-    password: { web: '[data-test="password"]' },
-    loginButton: { web: '[data-test="login-button"]' },
-    error: { web: '[data-test="error"]' },
+    username: { web: '[data-test="username"]', ios: '~test-Username' },
+    password: { web: '[data-test="password"]', ios: '~test-Password' },
+    loginButton: { web: '[data-test="login-button"]', ios: '~test-LOGIN' },
+    error: { web: '[data-test="error"]', ios: '~test-Error' },
 } satisfies Record<string, Sel>;
 
 export type LoginField = 'username' | 'password';
@@ -43,6 +43,11 @@ class LoginPage extends BasePage {
 
     /** True when the field is highlighted as invalid. */
     async fieldHasError(name: LoginField): Promise<boolean> {
+        if (browser.isIOS && !this.isWeb()) {
+            const message = await this.text(SEL.error);
+            const fieldLabel = name === 'username' ? 'Username' : 'Password';
+            return message.includes(fieldLabel) && message.includes('required');
+        }
         const cls = (await this.field(name).getAttribute('class')) ?? '';
         return cls.includes('input_error') || cls.includes('error');
     }

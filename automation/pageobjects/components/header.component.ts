@@ -1,7 +1,7 @@
 import BasePage, { type Sel } from '../base.page.ts';
 
 const SEL = {
-    title: { web: '[data-test="title"]' },
+    title: { web: '[data-test="title"]', ios: '~test-TITLE' },
     cartLink: { web: '[data-test="shopping-cart-link"]' },
     cartBadge: { web: '[data-test="shopping-cart-badge"]' },
 } satisfies Record<string, Sel>;

@@ -1,47 +1,39 @@
-# Execution Report
+# Test Execution Report
 
-## KAN-1 TC-LOGIN-001 - Chrome run
+- **Run date:** 2026-12-09
+- **RUN_ID:** `2026-12-09-defect-demo`
+- **Requested test cases:** `TC-DEFECT-DEMO-001` (temporary scenario to test the Defect Identifier)
+- **Platforms:** Web (Chrome 158, headless)
+- **Command:** `cd automation && RUN_ID=2026-12-09-defect-demo TAGS="@TC-DEFECT-DEMO-001" BROWSER=chrome HEADLESS=true npx wdio run config/wdio.web.conf.ts`
+- **Report command:** `cd automation && npm run report`
 
-- **Run date:** 2026-12-07
-- **Platform:** Web - Chrome
-- **Tag filter:** `@TC-LOGIN-001`
-- **Command:** `TAGS="@TC-LOGIN-001" HEADLESS=true BROWSER=chrome npm run test:web`
-- **Result:** Passed
-- **Duration:** 526 ms
-- **Summary:** 3 steps passed, 0 failed, 0 skipped.
+## Results
 
-### Test result
+| TC ID | Title | Platform | Result | Duration | Screenshot | Video |
+|---|---|---|---|---:|---|---|
+| TC-DEFECT-DEMO-001 | problem_user can sort products by price low to high | Web (Chrome) | ❌ Failed | 0.76 s | [failed step](evidence/2026-12-09-defect-demo/screenshots/TC-DEFECT-DEMO-001-web-chrome-failed-step.png) | [video](evidence/2026-12-09-defect-demo/videos/) |
 
-| Test case | Result | Details |
-|---|---|---|
-| TC-LOGIN-001 - Valid login | Passed | Logged in as `standard_user`; the Products page and inventory URL were displayed. |
+**Total:** 1 · **Passed:** 0 · **Failed:** 1 · **Skipped:** 0
 
-- **Run date:** 2026-12-07
-- **Platform:** iOS simulator — iPhone 16, iOS 27.2
-- **Tag filter:** `@smoke` (combined with the `@ios` platform tag)
-- **Command:** `APPIUM_HOME="$HOME/.appium" TAGS="@smoke" IOS_DEVICE="iPhone 16" IOS_VERSION="27.2" IOS_UDID="B6047D06-9E01-4C92-BA2A-F73546320314" ./node_modules/.bin/wdio run config/wdio.ios.conf.ts` (from `automation/`)
-- **Duration:** 43 seconds
-- **Allure report:** `automation/reports/allure-report`
+## Failures
 
-| Platform | Total | Passed | Failed | Skipped | Duration |
-|---|---:|---:|---:|---:|---|
-| iOS — iPhone 16 | 2 | 0 | 1 | 1 | 43 sec |
+### TC-DEFECT-DEMO-001
+- **Feature:** `automation/features/defect-demo.feature`, line 8
+- **Steps:**
+  1. ✅ Given the user is logged in as "problem_user"
+  2. ✅ When the user sorts the products by "Price low-high"
+  3. ❌ Then the products are ordered by "Price low-high"
+- **Error:** `expect(received).toEqual(expected) // deep equality` at `step-definitions/products.steps.ts:43`
+- **Seen on the failure screenshot:** after choosing "Price (low to high)", the sort dropdown still shows "Name (A to Z)" and the prices appear in the order $29.99, $9.99, $15.99, $49.99, … (not ascending).
+- **Evidence:**
+  - Failed step: `artifacts/evidence/2026-12-09-defect-demo/screenshots/TC-DEFECT-DEMO-001-web-chrome-failed-step.png`
+  - Final screen: `artifacts/evidence/2026-12-09-defect-demo/screenshots/TC-DEFECT-DEMO-001-web-chrome-failed.png`
+  - Video: `artifacts/evidence/2026-12-09-defect-demo/videos/TC-DEFECT-DEMO-001-problem_user-can-sort-products-by-price-low-to-high-0-2--CHROME--12-09-2026--19-44-42-348.webm`
 
-## Test results
+## Skipped platforms
+- Android and iOS: not requested.
 
-| Test case | Result | Details |
-|---|---|---|
-| TC-MOBILE-IOS-001 | Failed | Responsive-layout check found clipped controls on Cart (“continue-shopping”, “checkout”) and Checkout Information (first name, last name, postal code, Cancel, Continue). Screenshot: `automation/reports/screenshots/TC-MOBILE-IOS-001-ios-1796678868942.png` |
-| TC-A11Y-IOS-001 | Skipped | The feature marks VoiceOver checkout as not automated; manual VoiceOver testing is required. |
+## Allure report
+- `automation/reports/allure-report`
 
-## Other platforms
-
-- Web and Android were not requested and were not run.
-
-## Allure note
-
-The report command completed. The shared `reports/allure-results` directory contains results from other runs as well, so the generated Allure report is not an isolated summary of this iPhone 16 run.
-
-## Simulator visibility
-
-- The simulator was booted, but the Xcode installation does not include `Simulator.app`; the WebdriverIO run executed headlessly.
+➡️ A test failed. Run the **Defect Identifier** to classify the failure and raise it in Jira.

@@ -29,3 +29,23 @@ Feature: AC1 - Login
   Scenario: TC-LOGIN-004 - Empty password
     When the user submits the login form with an empty "password"
     Then a validation error is shown for the "password" field
+
+  @TC-IOS-LOGIN-001 @ios @positive @smoke @P1 @AC1
+  Scenario: TC-IOS-LOGIN-001 - iOS valid login
+    When the user logs in as "standard_user"
+    Then the Products page is displayed
+
+  @TC-IOS-LOGIN-002 @ios @negative @regression @P1 @AC1
+  Scenario: TC-IOS-LOGIN-002 - iOS locked-out login
+    When the user logs in as "locked_out_user"
+    Then the login error "Sorry, this user has been locked out." is shown
+
+  @TC-IOS-LOGIN-003 @ios @negative @regression @P2 @AC1
+  Scenario: TC-IOS-LOGIN-003 - iOS empty username
+    When the user submits the login form with an empty "username"
+    Then a validation error is shown for the "username" field
+
+  @TC-IOS-LOGIN-004 @ios @negative @regression @P2 @AC1
+  Scenario: TC-IOS-LOGIN-004 - iOS empty password
+    When the user submits the login form with an empty "password"
+    Then a validation error is shown for the "password" field

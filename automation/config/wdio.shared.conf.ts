@@ -1,10 +1,9 @@
 import 'dotenv/config';
 import path from 'node:path';
-import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { cleanUpVideoDir, createEvidenceDirs, evidenceName, saveScreenshot, startMobileVideo, stopMobileVideo } from '../support/evidence.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const screenshotDir = path.join(root, 'reports', 'screenshots');
 
 /**
  * Builds the Cucumber tag expression: the platform tag, plus an optional TAGS filter.
@@ -58,16 +57,29 @@ export const config: WebdriverIO.Config = {
         ],
     ],
 
+    /** Evidence folder for this run: artifacts/evidence/<RUN_ID>/{screenshots,videos} */
     onPrepare() {
-        fs.mkdirSync(screenshotDir, { recursive: true });
+        createEvidenceDirs();
     },
 
-    /** Save a screenshot when a step fails. It is attached to Allure and kept under reports/screenshots. */
-    async afterStep(step, scenario, result) {
+    onComplete() {
+        cleanUpVideoDir();
+    },
+
+    async beforeScenario(world) {
+        await startMobileVideo(evidenceName(world.pickle.tags, world.pickle.name));
+    },
+
+    /** Screenshot of the failing step. It is also attached to the Allure report. */
+    async afterStep(_step, scenario, result) {
         if (result.passed) return;
-        const tcTag = scenario.tags?.find((t) => t.name.startsWith('@TC-'))?.name.slice(1);
-        const name = (tcTag ?? scenario.name).replace(/[^\w-]+/g, '_');
-        const platform = browser.isAndroid ? 'android' : browser.isIOS ? 'ios' : 'web';
-        await browser.saveScreenshot(path.join(screenshotDir, `${name}-${platform}-${Date.now()}.png`));
+        await saveScreenshot(`${evidenceName(scenario.tags, scenario.name)}-failed-step`);
+    },
+
+    /** Screenshot of the final screen of every scenario, then stop the mobile video. */
+    async afterScenario(world, result) {
+        const name = evidenceName(world.pickle.tags, world.pickle.name);
+        await saveScreenshot(`${name}-${result.passed ? 'passed' : 'failed'}`);
+        await stopMobileVideo(name, result.passed);
     },
 };

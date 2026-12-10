@@ -6,3 +6,6 @@ allure-report/
 test-results/
 .env
 .DS_Store
+
+# Test evidence (screenshots and videos): large binary files, kept locally only
+artifacts/evidence/

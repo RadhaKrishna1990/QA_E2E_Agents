@@ -2,11 +2,7 @@
 
 **Project:** KAN · **Issue type:** Story · **Priority:** High · **Labels:** qa, api, ui, mobile, ios, android, automation-ready
 
-**System under test:** Sauce Demo – https://www.saucedemo.com
-
-Test users: `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user`
-
-Password: `secret_sauce`
+**System under test:** Sauce Demo – https://www.saucedemo.com (test users: `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user`; password `secret_sauce`)
 
 ## User story
 
@@ -70,7 +66,7 @@ Password: `secret_sauce`
 - Accessibility: every control has a label, contrast meets WCAG AA, and VoiceOver / TalkBack can complete checkout.
 - No console errors or crashes; `performance_glitch_user` login completes in under 5 seconds.
 
-## Sub-tasks
+## Sub-tasks (each one can be handed to its own agent)
 
 1. **[API] Validate auth, product, cart and order endpoints.** Tools: Postman/Newman or RestAssured. Covers AC5.
 2. **[UI] Cross-browser E2E for the login → checkout flow.** Tools: Playwright or Selenium. Covers AC1–AC4 and AC7.

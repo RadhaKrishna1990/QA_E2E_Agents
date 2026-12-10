@@ -1,4 +1,5 @@
 import { config as shared, tagExpression } from './wdio.shared.conf.ts';
+import { videoDir, videoMode } from '../support/evidence.ts';
 
 /**
  * Web: desktop browsers in scope (user story: Chrome, Firefox, Safari, Edge).
@@ -34,5 +35,10 @@ if (unknown.length) {
 export const config: WebdriverIO.Config = {
     ...shared,
     capabilities: names.map((n) => browsers[n]),
+    // Web video: built from screenshots by wdio-video-reporter (ships its own ffmpeg). Mobile video is native, see support/evidence.ts.
+    reporters: [
+        ...(shared.reporters ?? []),
+        ...(videoMode === 'off' ? [] : [['video', { outputDir: videoDir, saveAllVideos: videoMode === 'on' }] as [string, Record<string, unknown>]]),
+    ],
     cucumberOpts: { ...shared.cucumberOpts, tags: tagExpression('@web') },
 };
